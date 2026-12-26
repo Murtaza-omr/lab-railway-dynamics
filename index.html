@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="rail">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 29 — مختبر هندسة السكك الحديدية وديناميكا القطارات | Railway Engineering &amp; Train Dynamics Lab</title>
+<meta name="description" content="Interactive bilingual railway engineering and train dynamics lab: Davis traction resistance and adhesion, braking distance, curve cant and deficiency, headway and block capacity, journey energy, and strict speed-profile CSV analysis. Simplified models labelled. Educational only, not signalling or track design.">
+<style>
+:root{--bg:#050914;--bg2:#0a1226;--card:rgba(16,28,54,.72);--card2:rgba(20,36,68,.85);--line:rgba(125,211,252,.28);--txt:#eef6ff;--mut:#a9bedd;--em:#34d399;--cy:#7dd3fc;--vi:#c084fc;--red:#ef4444;--amber:#fbbf24}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,rgba(192,132,252,.22),transparent 60%),radial-gradient(900px 550px at 8% 0%,rgba(52,211,153,.16),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2) 45%,var(--bg));color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 90px;position:relative;z-index:1}
+a{color:var(--cy)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 4px}
+.brand{font-weight:800;letter-spacing:.06em;font-size:.86rem;color:var(--cy)}
+.brand small{display:block;color:var(--mut);letter-spacing:0;font-weight:600}
+.langbtns{display:flex;gap:8px}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:linear-gradient(120deg,rgba(52,211,153,.25),rgba(125,211,252,.25),rgba(192,132,252,.28),rgba(52,211,153,.25));background-size:220% 100%;color:var(--txt);border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;animation:flow 7s linear infinite;transition:transform .18s,box-shadow .18s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(125,211,252,.28)}
+button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--em)}
+@keyframes flow{to{background-position:220% 0}}
+.hero{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:rgba(8,15,34,.78);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 42px rgba(125,211,252,.14)}
+.hero::before{content:"";position:absolute;inset:0;padding:2px;border-radius:24px;background:conic-gradient(from var(--ang,0deg),var(--em),var(--cy),var(--vi),var(--em));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinang 9s linear infinite;pointer-events:none}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spinang{to{--ang:360deg}}
+#heroCanvas{display:block;width:100%;height:300px}
+.heroTxt{padding:6px 22px 22px;text-align:center}
+h1{margin:4px 0 6px;font-size:clamp(1.7rem,5.4vw,3.1rem);line-height:1.25;background:linear-gradient(100deg,var(--em),var(--cy),var(--vi),var(--em));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite;filter:drop-shadow(0 0 14px rgba(125,211,252,.35))}
+.sub{color:var(--mut);max-width:860px;margin:0 auto}
+.credit{font-weight:800;color:var(--em);margin-top:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+nav.toc a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(16,28,54,.7);font-size:.9rem;font-weight:700;transition:transform .18s,box-shadow .18s}
+nav.toc a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(52,211,153,.3)}
+section.card,.dash{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:18px 0;backdrop-filter:blur(14px) saturate(1.35);box-shadow:0 12px 34px rgba(0,0,0,.38);position:relative;overflow:hidden}
+section.card::before,.dash::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--cy),var(--vi),var(--em));background-size:220% 100%;animation:flow 6s linear infinite}
+h2{margin:2px 0 8px;font-size:clamp(1.2rem,3.4vw,1.6rem);display:flex;align-items:center;gap:10px}
+h2 .ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(125,211,252,.14);border:1px solid var(--line)}
+h2 svg{width:24px;height:24px;stroke:var(--cy);fill:none;stroke-width:1.7;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(8deg)}}
+.desc{color:var(--mut);margin:4px 0 10px}
+.eq{direction:ltr;text-align:center;font-family:Georgia,"Times New Roman",serif;background:rgba(5,10,24,.65);border:1px dashed rgba(125,211,252,.4);border-radius:12px;padding:9px 12px;margin:10px 0;color:#d9f6ff;overflow-x:auto;white-space:nowrap}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-weight:700;font-size:.92rem}
+.field .unit{color:var(--mut);font-weight:600;font-size:.82rem}
+input,select,textarea{min-width:0;background:rgba(5,10,24,.82);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.checkrow{display:flex;align-items:center;gap:9px;font-weight:700;padding-top:24px}
+.checkrow input{width:20px;height:20px;accent-color:var(--em)}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.res{background:var(--card2);border:1px solid rgba(125,211,252,.22);border-radius:14px;padding:10px 13px}
+.res .k{color:var(--mut);font-size:.86rem;font-weight:700}
+.res .v{font-size:1.22rem;font-weight:800;background:linear-gradient(100deg,#a7f3d0,var(--cy),#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
+.res .u{color:var(--mut);font-size:.82rem;font-weight:700}
+.warn{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);color:#fde68a;border-radius:12px;padding:9px 13px;margin:10px 0}
+.warn:empty{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{color:var(--mut);font-size:.92rem;border-inline-start:3px solid var(--vi);padding-inline-start:11px;margin:10px 0}
+canvas.chart{display:block;width:100%;height:230px;background:rgba(5,10,24,.55);border:1px solid rgba(125,211,252,.2);border-radius:14px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px;margin:12px 0}
+.kpi{background:var(--card2);border:1px solid rgba(125,211,252,.25);border-radius:16px;padding:12px;position:relative;overflow:hidden;animation:pulseGlow 4.5s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:1.2s}.kpi:nth-child(3n+1){animation-delay:2.1s}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(125,211,252,0)}50%{box-shadow:0 0 20px rgba(125,211,252,.32)}}
+.kpi .k{color:var(--mut);font-size:.82rem;font-weight:800;min-height:2.4em}
+.kpi .v{font-size:1.28rem;font-weight:900;background:linear-gradient(100deg,#a7f3d0,var(--cy),#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
+.kpi .u{color:var(--mut);font-size:.8rem;font-weight:700}
+.kpi.changed{animation:kpiPop .65s ease}
+@keyframes kpiPop{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+.log{background:rgba(5,10,24,.6);border:1px solid rgba(125,211,252,.2);border-radius:14px;padding:10px 16px;max-height:170px;overflow:auto}
+.log li{margin:4px 0;color:var(--mut);font-size:.92rem}
+.log time{color:var(--cy);font-weight:700}
+.bars{margin:12px 0;display:grid;gap:9px}
+.barRow{display:grid;grid-template-columns:minmax(120px,220px) 1fr minmax(86px,auto);gap:10px;align-items:center;font-size:.9rem}
+.barTrack{height:18px;background:rgba(5,10,24,.75);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.barFill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--em),var(--cy),var(--vi));background-size:200% 100%;animation:flow 5s linear infinite;transition:width .5s ease;min-width:0}
+.tblWrap{overflow-x:auto;border:1px solid rgba(125,211,252,.22);border-radius:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid rgba(125,211,252,.15);text-align:start;white-space:nowrap}
+th{color:var(--cy);background:rgba(10,20,44,.85)}
+textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:16px}
+.btnRow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:16px;color:var(--mut);text-align:center}
+footer .big{color:var(--txt);font-weight:800}
+.heroTxt a,footer a{text-decoration:underline;text-underline-offset:3px}
+.skip{position:absolute;inset-inline-start:10px;top:-60px;z-index:80;background:#0a1226;padding:10px 16px;border-radius:10px}
+.skip:focus{top:10px}
+/* Sabouna AI */
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);box-shadow:0 12px 30px rgba(239,68,68,.5);z-index:60;display:grid;place-items:center;padding:0;animation:none}
+#sabBtn:hover{transform:scale(1.07)}
+.eyes{display:flex;gap:11px}
+.eye{width:15px;height:19px;background:#fff;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.pupil{width:7px;height:9px;background:#111827;border-radius:50%;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:16px;width:min(92vw,390px);max-height:min(72vh,600px);display:none;flex-direction:column;background:rgba(8,15,34,.97);border:1px solid var(--line);border-radius:20px;z-index:61;box-shadow:0 22px 55px rgba(0,0,0,.6);overflow:hidden}
+#sabPanel.open{display:flex;animation:sabIn .3s ease}
+@keyframes sabIn{from{opacity:.35;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#sabHead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(100deg,rgba(239,68,68,.35),rgba(192,132,252,.3));font-weight:900}
+#sabClose{padding:8px 14px;min-height:44px;min-width:44px;border-radius:9px}
+#sabQuick{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 2px}
+#sabQuick button{font-size:.82rem;padding:10px 12px;min-height:44px;border-radius:999px}
+#sabMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;min-height:150px}
+.msg{max-width:88%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:rgba(52,211,153,.24);border:1px solid rgba(52,211,153,.45)}
+.msg.bot{align-self:flex-start;background:rgba(125,211,252,.15);border:1px solid rgba(125,211,252,.35)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+@media (max-width:560px){
+ .wrap{padding:10px 9px 90px}
+ .topbar{padding:4px 2px;gap:6px}.brand{font-size:.76rem}.langbtns button{padding:7px 12px;min-height:44px}
+ #heroCanvas{height:168px}
+ .heroTxt{padding:2px 12px 14px}.heroTxt h1{font-size:1.45rem}.sub{font-size:.92rem}
+ table{min-width:0}th,td{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+ .eq{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+ .kpis{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+ .barRow{grid-template-columns:1fr;gap:4px}
+ section.card,.dash{padding:14px 12px}
+ .checkrow{padding-top:2px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+canvas.chart.orbit{height:340px}
+@media (forced-colors:active){
+ h1,.res .v,.kpi .v{color:CanvasText;background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none}
+}
+</style>
+<style>
+.tblWrap{overflow-x:auto}.warn{color:var(--amber);font-weight:700}.ok{color:var(--em);font-weight:700}.note{color:var(--mut);font-size:.92rem}
+.eq{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;background:rgba(5,9,20,.55);border:1px solid var(--line);border-radius:12px;padding:10px 14px;overflow-x:auto;white-space:nowrap}
+@media(max-width:560px){#heroCanvas{height:168px}.eq{white-space:normal;overflow-wrap:anywhere;word-break:break-word}}
+.visuallyHidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#csvFile:focus-visible+label[for="csvFile"],.btnRow:has(#csvFile:focus-visible) label[for="csvFile"]{outline:3px solid var(--amber);outline-offset:2px}
+#sabPanel{overflow-y:auto}#sabMsgs{min-height:90px}
+#scrollProg{position:fixed;top:0;left:0;height:4px;width:100%;z-index:90;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--em),var(--cy),var(--vi));pointer-events:none}
+section.card,.dash{transition:transform .25s ease}
+@media(prefers-reduced-motion:reduce){#scrollProg{display:none}}
+</style>
+</head>
+<body>
+<div id="scrollProg" aria-hidden="true"></div>
+<a class="skip" href="#dashboard" data-ar="تخطَّ إلى لوحة التحكم" data-en="Skip to dashboard">تخطَّ إلى لوحة التحكم</a>
+<div class="wrap">
+<div class="topbar"><div class="brand">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS<small data-ar="LAB 29 — هندسة السكك الحديدية وديناميكا القطارات" data-en="LAB 29 — Railway Engineering &amp; Train Dynamics">LAB 29 — هندسة السكك الحديدية وديناميكا القطارات</small></div>
+<div class="langbtns" role="group" aria-label="Language / اللغة"><button type="button" id="langAr" aria-pressed="true">العربية</button><button type="button" id="langEn" aria-pressed="false">English</button></div></div>
+<header class="hero"><canvas id="heroCanvas" aria-hidden="true"></canvas><div class="heroTxt">
+<h1 data-ar="مختبر هندسة السكك الحديدية وديناميكا القطارات" data-en="Railway Engineering &amp; Train Dynamics Lab">مختبر هندسة السكك الحديدية وديناميكا القطارات</h1>
+<p class="sub" data-ar="مختبر جامعي تفاعلي: مقاومة ديفيس وجهد الجر والالتصاق، مسافة الكبح، المنحنيات ورفع السكة (الكانت) ونقصه، التقارب الزمني وسعة البلوك، طاقة الرحلة والكبح الاسترجاعي، وتحليل ملف سرعة CSV صارم — بحسابات صحيحة وحدود نموذج موثقة ونماذج مبسطة موسومة صراحة. تعليمي فقط: ليس تصميم إشارات أو سكة ولا شهادة سلامة." data-en="An interactive university lab: Davis resistance, tractive effort and adhesion, braking distance, curve cant and cant deficiency, headway and block capacity, journey energy with regenerative braking, and strict speed-profile CSV analysis — with correct mathematics, documented model limits and explicitly labelled simplified models. Educational only: not signalling or track design, and not a safety certification.">مختبر جامعي تفاعلي: مقاومة ديفيس وجهد الجر والالتصاق، مسافة الكبح، المنحنيات ورفع السكة (الكانت) ونقصه، التقارب الزمني وسعة البلوك، طاقة الرحلة والكبح الاسترجاعي، وتحليل ملف سرعة CSV صارم — بحسابات صحيحة وحدود نموذج موثقة ونماذج مبسطة موسومة صراحة. تعليمي فقط: ليس تصميم إشارات أو سكة ولا شهادة سلامة.</p>
+<p class="credit"><span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</span> · Developer: MURTAZA</p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a> · <a href="https://github.com/Murtaza-omr/lab-railway-dynamics" data-ar="المستودع" data-en="Repository">المستودع</a></p>
+</div></header>
+<nav class="toc" aria-label="Sections / الأقسام">
+<a href="#dashboard" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a href="#traction" data-ar="١ الجر وديفيس" data-en="1 Traction &amp; Davis">١ الجر وديفيس</a>
+<a href="#braking" data-ar="٢ الكبح" data-en="2 Braking">٢ الكبح</a>
+<a href="#curve" data-ar="٣ المنحنى والكانت" data-en="3 Curve &amp; cant">٣ المنحنى والكانت</a>
+<a href="#headway" data-ar="٤ التقارب والسعة" data-en="4 Headway &amp; capacity">٤ التقارب والسعة</a>
+<a href="#energy" data-ar="٥ طاقة الرحلة" data-en="5 Journey energy">٥ طاقة الرحلة</a>
+<a href="#csv" data-ar="٦ ملف سرعة CSV" data-en="6 Speed CSV">٦ ملف سرعة CSV</a>
+<a href="#refs" data-ar="المعادلات والمراجع" data-en="Equations &amp; references">المعادلات والمراجع</a>
+</nav>
+<section class="dash" id="dashboard" tabindex="-1"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg></span><span data-ar="لوحة التحكم الحية" data-en="Live dashboard">لوحة التحكم الحية</span></h2>
+<p class="desc" data-ar="12 مؤشراً محسوباً من أقسام مستقلة (مدخلات كل قسم منفصلة وغير متزامنة، والقيم الافتراضية أمثلة تعليمية لا قطار حقيقي) — الأقسام ١–٥ حية فوراً، وCSV عند الضغط على «حلّل» أو الرفع." data-en="12 indicators from independent sections (each section has separate, unsynced inputs, and defaults are educational examples, not a real train) — sections 1–5 update live, CSV on Analyse/upload.">12 مؤشراً محسوباً من أقسام مستقلة (مدخلات كل قسم منفصلة وغير متزامنة، والقيم الافتراضية أمثلة تعليمية لا قطار حقيقي) — الأقسام ١–٥ حية فوراً، وCSV عند الضغط على «حلّل» أو الرفع.</p>
+<div class="kpis">
+<div class="kpi"><div class="k" data-ar="جهد الجر المطلوب" data-en="Required tractive effort">جهد الجر المطلوب</div><div class="v" id="kTe">—</div><div class="u">kN</div></div>
+<div class="kpi"><div class="k" data-ar="استغلال الالتصاق" data-en="Adhesion utilisation">استغلال الالتصاق</div><div class="v" id="kAdh">—</div><div class="u">%</div></div>
+<div class="kpi"><div class="k" data-ar="قدرة الدخل" data-en="Input power">قدرة الدخل</div><div class="v" id="kPin">—</div><div class="u">MW</div></div>
+<div class="kpi"><div class="k" data-ar="التسارع المتاح (محدود بالالتصاق)" data-en="Available acceleration (adhesion-limited)">التسارع المتاح (محدود بالالتصاق)</div><div class="v" id="kAcc">—</div><div class="u">m/s²</div></div>
+<div class="kpi"><div class="k" data-ar="مسافة التوقف الكلية (تباطؤ ثابت)" data-en="Total stopping distance (constant decel.)">مسافة التوقف الكلية (تباطؤ ثابت)</div><div class="v" id="kStop">—</div><div class="u">m</div></div>
+<div class="kpi"><div class="k" data-ar="التباطؤ الفعّال مع الميل" data-en="Effective deceleration with gradient">التباطؤ الفعّال مع الميل</div><div class="v" id="kDec">—</div><div class="u">m/s²</div></div>
+<div class="kpi"><div class="k" data-ar="نقص الكانت (تقريب قياس)" data-en="Cant deficiency (gauge approx.)">نقص الكانت (تقريب قياس)</div><div class="v" id="kCantDef">—</div><div class="u">mm</div></div>
+<div class="kpi"><div class="k" data-ar="أقصى سرعة للمنحنى (تقريب)" data-en="Max curve speed (approx.)">أقصى سرعة للمنحنى (تقريب)</div><div class="v" id="kVmax">—</div><div class="u">km/h</div></div>
+<div class="kpi"><div class="k" data-ar="أدنى تقارب زمني (نموذج مبسط)" data-en="Minimum headway (simplified model)">أدنى تقارب زمني (نموذج مبسط)</div><div class="v" id="kHead">—</div><div class="u">s</div></div>
+<div class="kpi"><div class="k" data-ar="السعة النظرية (نموذج مبسط)" data-en="Theoretical capacity (simplified)">السعة النظرية (نموذج مبسط)</div><div class="v" id="kCap">—</div><div class="u" data-ar="قطار/ساعة" data-en="trains/h">قطار/ساعة</div></div>
+<div class="kpi"><div class="k" data-ar="طاقة الرحلة الصافية (محاسبة مبسطة)" data-en="Net journey energy (simplified accounting)">طاقة الرحلة الصافية (محاسبة مبسطة)</div><div class="v" id="kEnergy">—</div><div class="u">kWh</div></div>
+<div class="kpi"><div class="k" data-ar="مسافة ملف CSV" data-en="CSV profile distance">مسافة ملف CSV</div><div class="v" id="kCsvDist">—</div><div class="u">km</div></div>
+</div>
+<div class="btnRow"><button type="button" id="expJson" data-ar="تصدير النتائج JSON" data-en="Export results JSON">تصدير النتائج JSON</button><button type="button" id="expCsv" data-ar="تصدير النتائج CSV" data-en="Export results CSV">تصدير النتائج CSV</button></div>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3><ul class="log" id="eventLog" aria-live="polite"></ul>
+</section>
+<section class="card" id="traction"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17l3-8h8l3 8M8 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg></span><span data-ar="١ — الجر ومقاومة ديفيس والالتصاق" data-en="1 — Traction, Davis resistance &amp; adhesion">١ — الجر ومقاومة ديفيس والالتصاق</span></h2>
+<p class="desc" data-ar="مقاومة ديفيس R = A + B·V + C·V² (V بـ km/h) بمعاملات تدخلها أنت لقاطرتك/قطارك، زائد مقاومة الميل m·g·(الميل/1000) ومقاومة منحنى تقريبية موسومة. التسارع المعروض تعريفه: (أدنى قيمة بين جهد الجر المتاح وحد الالتصاق − المقاومة الكلية) / الكتلة الكلية." data-en="Davis resistance R = A + B·V + C·V² (V in km/h) with coefficients you enter for your train, plus gradient resistance m·g·(grade/1000) and a labelled approximate curve resistance. Displayed acceleration is defined as (min(available tractive effort, adhesion limit) − total resistance) / total mass.">مقاومة ديفيس R = A + B·V + C·V² (V بـ km/h) بمعاملات تدخلها أنت لقاطرتك/قطارك، زائد مقاومة الميل m·g·(الميل/1000) ومقاومة منحنى تقريبية موسومة. التسارع المعروض تعريفه: (أدنى قيمة بين جهد الجر المتاح وحد الالتصاق − المقاومة الكلية) / الكتلة الكلية.</p>
+<div class="eq">R<sub>Davis</sub> = A + B·V + C·V² · R<sub>grade</sub> = m·g·i/1000 · R<sub>curve</sub> ≈ (600/R)·W<sub>kN</sub> [labelled approx.] · F<sub>adh</sub> = μ·m<sub>adh</sub>·g · P = F·v</div>
+<div class="ctl">
+<div class="field"><label for="tMass" data-ar="الكتلة الكلية" data-en="Total mass">الكتلة الكلية</label><input id="tMass" type="number" value="400000" step="any"><span class="unit">kg</span></div>
+<div class="field"><label for="tAdhMass" data-ar="الكتلة اللاصقة (على محاور الدفع)" data-en="Adhesive mass (on driven axles)">الكتلة اللاصقة (على محاور الدفع)</label><input id="tAdhMass" type="number" value="120000" step="any"><span class="unit">kg</span></div>
+<div class="field"><label for="tA" data-ar="معامل ديفيس A" data-en="Davis coefficient A">معامل ديفيس A</label><input id="tA" type="number" value="3500" step="any"><span class="unit">N</span></div>
+<div class="field"><label for="tB" data-ar="معامل ديفيس B" data-en="Davis coefficient B">معامل ديفيس B</label><input id="tB" type="number" value="60" step="any"><span class="unit">N per km/h</span></div>
+<div class="field"><label for="tC" data-ar="معامل ديفيس C" data-en="Davis coefficient C">معامل ديفيس C</label><input id="tC" type="number" value="0.9" step="any"><span class="unit">N per (km/h)²</span></div>
+<div class="field"><label for="tSpeed" data-ar="السرعة" data-en="Speed">السرعة</label><input id="tSpeed" type="number" value="120" step="any"><span class="unit">km/h</span></div>
+<div class="field"><label for="tGrade" data-ar="الميل (موجب صعوداً)" data-en="Gradient (positive uphill)">الميل (موجب صعوداً)</label><input id="tGrade" type="number" value="5" step="any"><span class="unit">‰</span></div>
+<div class="field"><label for="tRadius" data-ar="نصف قطر المنحنى (0 أو فارغ = مستقيم)" data-en="Curve radius (0 or empty = straight)">نصف قطر المنحنى (0 أو فارغ = مستقيم)</label><input id="tRadius" type="number" value="800" step="any"><span class="unit">m</span></div>
+<div class="field"><label for="tMu" data-ar="معامل الالتصاق μ" data-en="Adhesion coefficient μ">معامل الالتصاق μ</label><input id="tMu" type="number" value="0.15" step="any"><span class="unit">—</span></div>
+<div class="field"><label for="tEff" data-ar="كفاءة منظومة الدفع" data-en="Drivetrain efficiency">كفاءة منظومة الدفع</label><input id="tEff" type="number" value="0.85" step="any"><span class="unit">0–1</span></div>
+<div class="field"><label for="tAvail" data-ar="جهد الجر المتاح" data-en="Available tractive effort">جهد الجر المتاح</label><input id="tAvail" type="number" value="250" step="any"><span class="unit">kN</span></div>
+</div>
+<div class="warn" id="tWarn" role="alert"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="مقاومة ديفيس" data-en="Davis resistance">مقاومة ديفيس</div><div class="v" id="rDavis">—</div><div class="u">kN</div></div>
+<div class="res"><div class="k" data-ar="مقاومة الميل" data-en="Gradient resistance">مقاومة الميل</div><div class="v" id="rGrade">—</div><div class="u">kN</div></div>
+<div class="res"><div class="k" data-ar="مقاومة المنحنى (تقريب موسوم 600/R)" data-en="Curve resistance (labelled 600/R approx.)">مقاومة المنحنى (تقريب موسوم 600/R)</div><div class="v" id="rCurve">—</div><div class="u">kN</div></div>
+<div class="res"><div class="k" data-ar="جهد الجر المطلوب الكلي" data-en="Total required tractive effort">جهد الجر المطلوب الكلي</div><div class="v" id="rTe">—</div><div class="u">kN</div></div>
+<div class="res"><div class="k" data-ar="حد الالتصاق" data-en="Adhesion limit">حد الالتصاق</div><div class="v" id="rAdhLim">—</div><div class="u">kN</div></div>
+<div class="res"><div class="k" data-ar="هامش الالتصاق / الاستغلال" data-en="Adhesion margin / utilisation">هامش الالتصاق / الاستغلال</div><div class="v" id="rAdhMargin">—</div><div class="u">kN / %</div></div>
+<div class="res"><div class="k" data-ar="القدرة عند العجلة" data-en="Power at wheel">القدرة عند العجلة</div><div class="v" id="rPwheel">—</div><div class="u">MW</div></div>
+<div class="res"><div class="k" data-ar="قدرة الدخل (بعد الكفاءة)" data-en="Input power (via efficiency)">قدرة الدخل (بعد الكفاءة)</div><div class="v" id="rPin">—</div><div class="u">MW</div></div>
+<div class="res"><div class="k" data-ar="التسارع المتاح (محدود بالالتصاق)" data-en="Available acceleration (adhesion-limited)">التسارع المتاح (محدود بالالتصاق)</div><div class="v" id="rAcc">—</div><div class="u">m/s²</div></div>
+</div>
+<canvas class="chart" id="chartTraction" role="img" aria-label="Resistance and input power versus speed chart / رسم المقاومة وقدرة الدخل مقابل السرعة"></canvas>
+<p class="note" data-ar="مقاومة المنحنى تقريب نوعي مبسط موسوم: مقاومة نوعية ≈ 600/R نيوتن لكل kN من الوزن (R بالمتر) — قيمتها الحقيقية تعتمد على المركبة والسكة والتزييت. معاملات ديفيس خاصة بكل قطار؛ القيم الافتراضية مثال تعليمي لا قطار حقيقي بعينه. كتلة دوّارة مكافئة غير مشمولة في التسارع." data-en="Curve resistance is a labelled simplified specific-resistance approximation: ≈ 600/R newtons per kN of weight (R in metres) — the real value depends on vehicle, track and lubrication. Davis coefficients are train-specific; defaults are an educational example, not a specific real train. Equivalent rotating mass is not included in acceleration.">مقاومة المنحنى تقريب نوعي مبسط موسوم: مقاومة نوعية ≈ 600/R نيوتن لكل kN من الوزن (R بالمتر) — قيمتها الحقيقية تعتمد على المركبة والسكة والتزييت. معاملات ديفيس خاصة بكل قطار؛ القيم الافتراضية مثال تعليمي لا قطار حقيقي بعينه. كتلة دوّارة مكافئة غير مشمولة في التسارع.</p>
+</section>
+<section class="card" id="braking"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg></span><span data-ar="٢ — الكبح ومسافة التوقف" data-en="2 — Braking &amp; stopping distance">٢ — الكبح ومسافة التوقف</span></h2>
+<p class="desc" data-ar="تباطؤ خدمة ثابت مع زمن رد فعل/بناء كبح، وتصحيح ميل: التباطؤ الفعّال = تباطؤ الكبح + g·(الميل/1000) — النزول (ميل سالب) يقلّله. إن صار الفعّال صفراً أو سالباً فلن يتوقف القطار بهذا النموذج ولن نعرض مسافة وهمية." data-en="Constant service-brake deceleration with reaction/build-up time and gradient correction: effective deceleration = brake deceleration + g·(grade/1000) — downhill (negative grade) reduces it. If the effective value is zero or negative the train does not stop in this model and no fake distance is shown.">تباطؤ خدمة ثابت مع زمن رد فعل/بناء كبح، وتصحيح ميل: التباطؤ الفعّال = تباطؤ الكبح + g·(الميل/1000) — النزول (ميل سالب) يقلّله. إن صار الفعّال صفراً أو سالباً فلن يتوقف القطار بهذا النموذج ولن نعرض مسافة وهمية.</p>
+<div class="eq">a<sub>eff</sub> = a<sub>brake</sub> + g·i/1000 · s = v·t<sub>r</sub> + v²/(2·a<sub>eff</sub>) · E<sub>k</sub> = ½·m·v² · μ<sub>req</sub> ≈ a<sub>brake</sub>/g [all axles braked]</div>
+<div class="ctl">
+<div class="field"><label for="bSpeed" data-ar="السرعة الابتدائية" data-en="Initial speed">السرعة الابتدائية</label><input id="bSpeed" type="number" value="120" step="any"><span class="unit">km/h</span></div>
+<div class="field"><label for="bDecel" data-ar="تباطؤ كبح الخدمة" data-en="Service brake deceleration">تباطؤ كبح الخدمة</label><input id="bDecel" type="number" value="0.8" step="any"><span class="unit">m/s²</span></div>
+<div class="field"><label for="bReact" data-ar="زمن رد الفعل وبناء الكبح" data-en="Reaction / build-up time">زمن رد الفعل وبناء الكبح</label><input id="bReact" type="number" value="2" step="any"><span class="unit">s</span></div>
+<div class="field"><label for="bGrade" data-ar="الميل (موجب صعوداً)" data-en="Gradient (positive uphill)">الميل (موجب صعوداً)</label><input id="bGrade" type="number" value="-5" step="any"><span class="unit">‰</span></div>
+<div class="field"><label for="bMass" data-ar="كتلة القطار" data-en="Train mass">كتلة القطار</label><input id="bMass" type="number" value="400000" step="any"><span class="unit">kg</span></div>
+</div>
+<div class="warn" id="bWarn" role="alert"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="التباطؤ الفعّال" data-en="Effective deceleration">التباطؤ الفعّال</div><div class="v" id="rBEff">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="مسافة رد الفعل" data-en="Reaction distance">مسافة رد الفعل</div><div class="v" id="rBReact">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="مسافة الكبح" data-en="Braking distance">مسافة الكبح</div><div class="v" id="rBBrake">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="مسافة التوقف الكلية" data-en="Total stopping distance">مسافة التوقف الكلية</div><div class="v" id="rBStop">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="زمن التوقف" data-en="Stopping time">زمن التوقف</div><div class="v" id="rBTime">—</div><div class="u">s</div></div>
+<div class="res"><div class="k" data-ar="الطاقة الحركية الابتدائية" data-en="Initial kinetic energy">الطاقة الحركية الابتدائية</div><div class="v" id="rBEnergy">—</div><div class="u">MJ / kWh</div></div>
+<div class="res"><div class="k" data-ar="معامل الالتصاق المطلوب (كل المحاور مكبوحة)" data-en="Required adhesion (all axles braked)">معامل الالتصاق المطلوب (كل المحاور مكبوحة)</div><div class="v" id="rBMu">—</div><div class="u">—</div></div>
+</div>
+<canvas class="chart" id="chartBraking" role="img" aria-label="Speed versus distance during braking chart / رسم السرعة مقابل المسافة أثناء الكبح"></canvas>
+<p class="note" data-ar="نموذج تباطؤ ثابت مبسط موسوم: لا بناء تدريجي لقوة الكبح بعد زمن رد الفعل، لا مقاومة هواء/دوران، لا كتلة دوّارة، ولا تغيّر التصاق مع السرعة أو حالة السكة. ليس حساب كبح معتمداً لتصميم إشارات." data-en="Labelled constant-deceleration simplification: no gradual brake-force build-up after reaction time, no aerodynamic/rolling resistance, no rotating mass, no adhesion variation with speed or rail condition. Not a certified braking calculation for signalling design.">نموذج تباطؤ ثابت مبسط موسوم: لا بناء تدريجي لقوة الكبح بعد زمن رد الفعل، لا مقاومة هواء/دوران، لا كتلة دوّارة، ولا تغيّر التصاق مع السرعة أو حالة السكة. ليس حساب كبح معتمداً لتصميم إشارات.</p>
+</section>
+<section class="card" id="curve"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20C9 20 12 14 12 8c0-3 2-5 6-5M3 15c5 0 7-3 7-7"/></svg></span><span data-ar="٣ — المنحنى ورفع السكة (الكانت)" data-en="3 — Curve &amp; superelevation (cant)">٣ — المنحنى ورفع السكة (الكانت)</span></h2>
+<p class="desc" data-ar="كانت التوازن h_eq ≈ قياس السكة·v²/(g·R) تقريب موسوم يستخدم قياس السكة المدخل كمسافة بين نقطتي تماس العجلتين؛ عملياً تُستخدم مسافة مراكز القضيبين (~1500 mm للقياس القياسي) في المعايير. نقص الكانت = h_eq − الكانت الفعلي؛ السالب يعني فائض كانت." data-en="Equilibrium cant h_eq ≈ gauge·v²/(g·R) is a labelled approximation using the entered gauge as the wheel-contact spacing; standards use rail-centre spacing (~1500 mm for standard gauge). Cant deficiency = h_eq − actual cant; negative means cant excess.">كانت التوازن h_eq ≈ قياس السكة·v²/(g·R) تقريب موسوم يستخدم قياس السكة المدخل كمسافة بين نقطتي تماس العجلتين؛ عملياً تُستخدم مسافة مراكز القضيبين (~1500 mm للقياس القياسي) في المعايير. نقص الكانت = h_eq − الكانت الفعلي؛ السالب يعني فائض كانت.</p>
+<div class="eq">h<sub>eq</sub> ≈ G·v²/(g·R) · deficiency = h<sub>eq</sub> − h · a<sub>unbal</sub> ≈ g·deficiency/G · V<sub>max</sub> = √(g·R·(h+h<sub>lim</sub>)/G)</div>
+<div class="ctl">
+<div class="field"><label for="cRadius" data-ar="نصف قطر المنحنى" data-en="Curve radius">نصف قطر المنحنى</label><input id="cRadius" type="number" value="800" step="any"><span class="unit">m</span></div>
+<div class="field"><label for="cSpeed" data-ar="السرعة" data-en="Speed">السرعة</label><input id="cSpeed" type="number" value="120" step="any"><span class="unit">km/h</span></div>
+<div class="field"><label for="cGauge" data-ar="قياس السكة" data-en="Track gauge">قياس السكة</label><input id="cGauge" type="number" value="1435" step="any"><span class="unit">mm</span></div>
+<div class="field"><label for="cCant" data-ar="الكانت الفعلي" data-en="Actual cant">الكانت الفعلي</label><input id="cCant" type="number" value="100" step="any"><span class="unit">mm</span></div>
+<div class="field"><label for="cLimit" data-ar="حد نقص الكانت المسموح" data-en="Cant-deficiency limit">حد نقص الكانت المسموح</label><input id="cLimit" type="number" value="130" step="any"><span class="unit">mm</span></div>
+</div>
+<div class="warn" id="cWarn" role="alert"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="كانت التوازن (تقريب)" data-en="Equilibrium cant (approx.)">كانت التوازن (تقريب)</div><div class="v" id="rCEq">—</div><div class="u">mm</div></div>
+<div class="res"><div class="k" data-ar="نقص / فائض الكانت" data-en="Cant deficiency / excess">نقص / فائض الكانت</div><div class="v" id="rCDef">—</div><div class="u">mm</div></div>
+<div class="res"><div class="k" data-ar="التسارع الجانبي غير المتوازن" data-en="Unbalanced lateral acceleration">التسارع الجانبي غير المتوازن</div><div class="v" id="rCUnbal">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="أقصى سرعة (كانت + حد النقص)" data-en="Max speed (cant + deficiency limit)">أقصى سرعة (كانت + حد النقص)</div><div class="v" id="rCVmax">—</div><div class="u">km/h</div></div>
+<div class="res"><div class="k" data-ar="سرعة التوازن عند الكانت الفعلي" data-en="Equilibrium speed at actual cant">سرعة التوازن عند الكانت الفعلي</div><div class="v" id="rCVeq">—</div><div class="u">km/h</div></div>
+</div>
+<canvas class="chart" id="chartCurve" role="img" aria-label="Cant deficiency versus speed chart / رسم نقص الكانت مقابل السرعة"></canvas>
+<p class="note" data-ar="تعليمي فقط بمفاهيم قريبة من EN 13803: لا منحنيات انتقالية، لا اهتزاز/راحة ركاب، لا قوى عجلة–قضيب، ولا حدود مركبة حقيقية. ليس تصميم محاذاة سكة." data-en="Educational only, with concepts related to EN 13803: no transition curves, no ride comfort/vibration, no wheel–rail forces, no real vehicle limits. Not track alignment design.">تعليمي فقط بمفاهيم قريبة من EN 13803: لا منحنيات انتقالية، لا اهتزاز/راحة ركاب، لا قوى عجلة–قضيب، ولا حدود مركبة حقيقية. ليس تصميم محاذاة سكة.</p>
+</section>
+<section class="card" id="headway"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V6M12 20V6M20 20V6M4 10h16M4 15h16"/></svg></span><span data-ar="٤ — التقارب الزمني وسعة البلوك (تعليمي)" data-en="4 — Headway &amp; block capacity (educational)">٤ — التقارب الزمني وسعة البلوك (تعليمي)</span></h2>
+<p class="desc" data-ar="نموذج مبسط موسوم صراحة (مسافة فصل): مسافة البلوك الدنيا = مسافة رد الفعل v·t_r + مسافة الكبح v²/(2a) + طول القطار + هامش الأمان، على سكة مستوية بلا تصحيح ميل. أدنى تقارب زمني = مسافة البلوك / v + زمن التوقف بالمحطة. السعة النظرية = 3600 / التقارب. نموذج تعليمي — ليس تصميم إشارات ولا سعة تشغيلية حقيقية." data-en="Explicitly labelled simplified separation model: minimum block distance = reaction distance v·t_r + braking distance v²/(2a) + train length + safety margin, on level track with no gradient correction. Minimum headway time = block distance / v + station dwell. Theoretical capacity = 3600 / headway. Educational model — not signalling design or real operating capacity.">نموذج مبسط موسوم صراحة (مسافة فصل): مسافة البلوك الدنيا = مسافة رد الفعل v·t_r + مسافة الكبح v²/(2a) + طول القطار + هامش الأمان، على سكة مستوية بلا تصحيح ميل. أدنى تقارب زمني = مسافة البلوك / v + زمن التوقف بالمحطة. السعة النظرية = 3600 / التقارب. نموذج تعليمي — ليس تصميم إشارات ولا سعة تشغيلية حقيقية.</p>
+<div class="eq">s<sub>block</sub> = v·t<sub>r</sub> + v²/(2a) + L + s<sub>margin</sub> · t<sub>min</sub> = s<sub>block</sub>/v + t<sub>dwell</sub> · C = 3600/t<sub>min</sub></div>
+<div class="ctl">
+<div class="field"><label for="hSpeed" data-ar="سرعة الخط" data-en="Line speed">سرعة الخط</label><input id="hSpeed" type="number" value="120" step="any"><span class="unit">km/h</span></div>
+<div class="field"><label for="hDecel" data-ar="تباطؤ الكبح" data-en="Brake deceleration">تباطؤ الكبح</label><input id="hDecel" type="number" value="0.8" step="any"><span class="unit">m/s²</span></div>
+<div class="field"><label for="hReact" data-ar="زمن رد الفعل" data-en="Reaction time">زمن رد الفعل</label><input id="hReact" type="number" value="2" step="any"><span class="unit">s</span></div>
+<div class="field"><label for="hLength" data-ar="طول القطار" data-en="Train length">طول القطار</label><input id="hLength" type="number" value="200" step="any"><span class="unit">m</span></div>
+<div class="field"><label for="hMargin" data-ar="هامش مسافة الأمان" data-en="Safety margin distance">هامش مسافة الأمان</label><input id="hMargin" type="number" value="50" step="any"><span class="unit">m</span></div>
+<div class="field"><label for="hDwell" data-ar="زمن التوقف بالمحطة" data-en="Station dwell time">زمن التوقف بالمحطة</label><input id="hDwell" type="number" value="30" step="any"><span class="unit">s</span></div>
+</div>
+<div class="warn" id="hWarn" role="alert"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="مسافة الكبح" data-en="Braking distance">مسافة الكبح</div><div class="v" id="rHBrake">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="مسافة البلوك الدنيا (نموذج مبسط)" data-en="Minimum block distance (simplified)">مسافة البلوك الدنيا (نموذج مبسط)</div><div class="v" id="rHBlock">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="أدنى تقارب زمني (نموذج مبسط)" data-en="Minimum headway (simplified)">أدنى تقارب زمني (نموذج مبسط)</div><div class="v" id="rHHead">—</div><div class="u">s</div></div>
+<div class="res"><div class="k" data-ar="السعة النظرية" data-en="Theoretical capacity">السعة النظرية</div><div class="v" id="rHCap">—</div><div class="u" data-ar="قطار/ساعة" data-en="trains/h">قطار/ساعة</div></div>
+</div>
+<canvas class="chart" id="chartHeadway" role="img" aria-label="Minimum headway versus speed chart / رسم أدنى تقارب مقابل السرعة"></canvas>
+<p class="note" data-ar="لا كتل ثابتة/متحركة حقيقية، لا زمن تحويل مسارات، لا تسارع خروج من المحطة، لا هوامش جدول زمني. سعة نظرية تعليمية فقط." data-en="No real fixed/moving block logic, no route-setting time, no station departure acceleration, no timetable margins. Theoretical educational capacity only.">لا كتل ثابتة/متحركة حقيقية، لا زمن تحويل مسارات، لا تسارع خروج من المحطة، لا هوامش جدول زمني. سعة نظرية تعليمية فقط.</p>
+</section>
+<section class="card" id="energy"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span><span data-ar="٥ — طاقة الرحلة والكبح الاسترجاعي" data-en="5 — Journey energy &amp; regenerative braking">٥ — طاقة الرحلة والكبح الاسترجاعي</span></h2>
+<p class="desc" data-ar="محاسبة طاقة معلنة بوضوح بميزان واحد: الشغل الميكانيكي الصافي W = شغل المقاومة + تغيّر طاقة الوضع الموقّع. إن كان W موجباً فطاقة الجر = W/الكفاءة ولا استرجاع؛ وإن كان سالباً (طاقة وضع فائضة عن المقاومة) فلا جرّ والمسترجع = كسر الاسترجاع × |W|. الصافي = الجر − المسترجع. طاقة التسارع/الكبح الحركية الوسطية خارج الحساب صراحة، ولا توقفات وسطية." data-en="Explicit single-balance energy accounting: net mechanical work W = resistance work + signed potential-energy change. If W is positive, traction energy = W/efficiency and regeneration is zero; if W is negative (potential energy in excess of resistance), traction is zero and regenerated = recovery fraction × |W|. Net = traction − regenerated. Intermediate acceleration/braking kinetic-energy throughput is explicitly excluded, with no intermediate stops.">محاسبة طاقة معلنة بوضوح بميزان واحد: الشغل الميكانيكي الصافي W = شغل المقاومة + تغيّر طاقة الوضع الموقّع. إن كان W موجباً فطاقة الجر = W/الكفاءة ولا استرجاع؛ وإن كان سالباً (طاقة وضع فائضة عن المقاومة) فلا جرّ والمسترجع = كسر الاسترجاع × |W|. الصافي = الجر − المسترجع. طاقة التسارع/الكبح الحركية الوسطية خارج الحساب صراحة، ولا توقفات وسطية.</p>
+<div class="eq">W = F̄·s + m·g·Δh · E<sub>trac</sub> = max(W,0)/η · E<sub>regen</sub> = f·max(−W,0) · E<sub>net</sub> = E<sub>trac</sub>−E<sub>regen</sub></div>
+<div class="ctl">
+<div class="field"><label for="eMass" data-ar="كتلة القطار" data-en="Train mass">كتلة القطار</label><input id="eMass" type="number" value="400000" step="any"><span class="unit">kg</span></div>
+<div class="field"><label for="eDist" data-ar="مسافة الرحلة" data-en="Journey distance">مسافة الرحلة</label><input id="eDist" type="number" value="100" step="any"><span class="unit">km</span></div>
+<div class="field"><label for="eDh" data-ar="تغيّر الارتفاع الصافي (موجب صعوداً)" data-en="Net elevation change (positive up)">تغيّر الارتفاع الصافي (موجب صعوداً)</label><input id="eDh" type="number" value="200" step="any"><span class="unit">m</span></div>
+<div class="field"><label for="eRes" data-ar="قوة المقاومة المتوسطة" data-en="Average resistance force">قوة المقاومة المتوسطة</label><input id="eRes" type="number" value="30000" step="any"><span class="unit">N</span></div>
+<div class="field"><label for="eEff" data-ar="كفاءة الجر" data-en="Traction efficiency">كفاءة الجر</label><input id="eEff" type="number" value="0.85" step="any"><span class="unit">0–1</span></div>
+<div class="field"><label for="eRegen" data-ar="كسر استرجاع الكبح" data-en="Regenerative recovery fraction">كسر استرجاع الكبح</label><input id="eRegen" type="number" value="0.6" step="any"><span class="unit">0–1</span></div>
+</div>
+<div class="btnRow"><button type="button" id="ePrefill" data-ar="املأ المقاومة من القسم ١ (ديفيس+منحنى، بلا ميل)" data-en="Prefill resistance from Section 1 (Davis+curve, excl. gradient)">املأ المقاومة من القسم ١ (ديفيس+منحنى، بلا ميل)</button></div>
+<div class="warn" id="eWarn" role="alert"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="شغل المقاومة" data-en="Resistance work">شغل المقاومة</div><div class="v" id="rERes">—</div><div class="u">kWh</div></div>
+<div class="res"><div class="k" data-ar="تغيّر طاقة الوضع (موقّع)" data-en="Potential-energy change (signed)">تغيّر طاقة الوضع (موقّع)</div><div class="v" id="rEPot">—</div><div class="u">kWh</div></div>
+<div class="res"><div class="k" data-ar="طاقة الجر المدخلة" data-en="Traction input energy">طاقة الجر المدخلة</div><div class="v" id="rETrac">—</div><div class="u">kWh</div></div>
+<div class="res"><div class="k" data-ar="الطاقة المسترجعة (من الفائض فقط)" data-en="Regenerated energy (excess only)">الطاقة المسترجعة (من الفائض فقط)</div><div class="v" id="rERegen">—</div><div class="u">kWh</div></div>
+<div class="res"><div class="k" data-ar="الطاقة الصافية" data-en="Net energy">الطاقة الصافية</div><div class="v" id="rENet">—</div><div class="u">kWh</div></div>
+<div class="res"><div class="k" data-ar="الطاقة النوعية" data-en="Specific energy">الطاقة النوعية</div><div class="v" id="rESpec">—</div><div class="u">kWh/(t·km)</div></div>
+</div>
+<canvas class="chart" id="chartEnergy" role="img" aria-label="Cumulative net energy versus distance chart / رسم الطاقة الصافية التراكمية مقابل المسافة"></canvas>
+<p class="note" data-ar="منحنى التراكم خطي موسوم (مقاومة متوسطة وميل صافٍ ثابتان ضمنياً). لا أحمال مساعدة، لا توقفات وتسارعات وسطية، لا حدود تقبّل شبكة للطاقة المسترجعة." data-en="The cumulative curve is a labelled linear model (constant mean resistance and net gradient implied). No auxiliary loads, no intermediate stops/accelerations, no network receptivity limits for regenerated energy.">منحنى التراكم خطي موسوم (مقاومة متوسطة وميل صافٍ ثابتان ضمنياً). لا أحمال مساعدة، لا توقفات وتسارعات وسطية، لا حدود تقبّل شبكة للطاقة المسترجعة.</p>
+</section>
+<section class="card" id="csv"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M7 15l4-5 3 3 5-7"/></svg></span><span data-ar="٦ — تحليل ملف سرعة CSV صارم" data-en="6 — Strict speed-profile CSV analysis">٦ — تحليل ملف سرعة CSV صارم</span></h2>
+<p class="desc" data-ar="عمودان بالضبط بترويسة time_s,speed_kmh كأول صف غير فارغ. تحقق صارم: أعداد عشرية/علمية فقط بلا اقتباس، زمن متزايد قطعاً وغير سالب، سرعة بين 0 و400 km/h، 3–20000 صف، حد 5 MB لصقاً ورفعاً. أي رفض يمسح النتائج السابقة. بياناتك الخام تبقى على جهازك." data-en="Exactly two columns with header time_s,speed_kmh as the first non-empty row. Strict validation: decimal/scientific numerals only, no quoting, strictly increasing non-negative time, speed 0–400 km/h, 3–20000 rows, 5 MB paste/upload limit. Any rejection clears previous results. Your raw data stays on your device.">عمودان بالضبط بترويسة time_s,speed_kmh كأول صف غير فارغ. تحقق صارم: أعداد عشرية/علمية فقط بلا اقتباس، زمن متزايد قطعاً وغير سالب، سرعة بين 0 و400 km/h، 3–20000 صف، حد 5 MB لصقاً ورفعاً. أي رفض يمسح النتائج السابقة. بياناتك الخام تبقى على جهازك.</p>
+<label for="csvText" data-ar="بيانات CSV (time_s,speed_kmh)" data-en="CSV data (time_s,speed_kmh)">بيانات CSV (time_s,speed_kmh)</label>
+<textarea id="csvText" spellcheck="false" placeholder="time_s,speed_kmh&#10;0,0&#10;10,36"></textarea>
+<div class="btnRow"><button type="button" id="csvAnalyse" data-ar="حلّل ملف السرعة" data-en="Analyse speed profile">حلّل ملف السرعة</button>
+<button type="button" id="csvSample" data-ar="عيّنة اصطناعية موسومة" data-en="Labelled synthetic sample">عيّنة اصطناعية موسومة</button>
+<button type="button" id="csvClear" data-ar="مسح" data-en="Clear">مسح</button>
+<input class="visuallyHidden" type="file" id="csvFile" accept=".csv,text/csv"><label class="btn" for="csvFile" data-ar="ارفع ملف CSV" data-en="Upload CSV file">ارفع ملف CSV</label></div>
+<div class="warn" id="csvWarn" role="alert"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="المسافة (شبه منحرف)" data-en="Distance (trapezoidal)">المسافة (شبه منحرف)</div><div class="v" id="rCsvDist">—</div><div class="u">km</div></div>
+<div class="res"><div class="k" data-ar="المدة" data-en="Duration">المدة</div><div class="v" id="rCsvDur">—</div><div class="u">s</div></div>
+<div class="res"><div class="k" data-ar="السرعة المتوسطة (مسافة/مدة)" data-en="Mean speed (distance/duration)">السرعة المتوسطة (مسافة/مدة)</div><div class="v" id="rCsvMean">—</div><div class="u">km/h</div></div>
+<div class="res"><div class="k" data-ar="السرعة القصوى" data-en="Maximum speed">السرعة القصوى</div><div class="v" id="rCsvMax">—</div><div class="u">km/h</div></div>
+<div class="res"><div class="k" data-ar="أقصى تسارع (فرق منتهٍ)" data-en="Max acceleration (finite difference)">أقصى تسارع (فرق منتهٍ)</div><div class="v" id="rCsvAcc">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="أقصى تباطؤ (فرق منتهٍ)" data-en="Max deceleration (finite difference)">أقصى تباطؤ (فرق منتهٍ)</div><div class="v" id="rCsvDec">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="عدد التوقفات (≤0.5 km/h بعد حركة)" data-en="Stops (≤0.5 km/h after moving)">عدد التوقفات (≤0.5 km/h بعد حركة)</div><div class="v" id="rCsvStops">—</div><div class="u">—</div></div>
+<div class="res"><div class="k" data-ar="السرعة النهائية" data-en="Final speed">السرعة النهائية</div><div class="v" id="rCsvFinal">—</div><div class="u">km/h</div></div>
+</div>
+<canvas class="chart" id="chartCsv" role="img" aria-label="Speed versus time chart / رسم السرعة مقابل الزمن"></canvas>
+<p class="note" data-ar="المسافة بتكامل شبه منحرف للسرعة، والتسارع بفروق منتهية بين العيّنات (حسّاس لضوضاء القياس)، والتوقف عتبته 0.5 km/h بعد حركة فوقها." data-en="Distance by trapezoidal integration of speed, acceleration by finite differences between samples (sensitive to measurement noise), stop threshold 0.5 km/h after moving above it.">المسافة بتكامل شبه منحرف للسرعة، والتسارع بفروق منتهية بين العيّنات (حسّاس لضوضاء القياس)، والتوقف عتبته 0.5 km/h بعد حركة فوقها.</p>
+</section>
+<section class="card" id="refs"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h13v16H5zM9 8h6M9 12h6M9 16h4"/></svg></span><span data-ar="المعادلات والمراجع وحدود النموذج" data-en="Equations, references &amp; model limits">المعادلات والمراجع وحدود النموذج</span></h2>
+<div class="eq">R = A + B·V + C·V² (Davis) · F<sub>adh</sub> = μ·m<sub>adh</sub>·g · s<sub>stop</sub> = v·t<sub>r</sub> + v²/(2a<sub>eff</sub>) · h<sub>eq</sub> ≈ G·v²/(gR)</div>
+<ul>
+<li data-ar="معادلة ديفيس لمقاومة القطار والالتصاق والكبح: Profillidis, Railway Management and Engineering؛ وIwnicki (ed.), Handbook of Railway Vehicle Dynamics." data-en="Davis train-resistance equation, adhesion and braking: Profillidis, Railway Management and Engineering; Iwnicki (ed.), Handbook of Railway Vehicle Dynamics.">معادلة ديفيس لمقاومة القطار والالتصاق والكبح: Profillidis, Railway Management and Engineering؛ وIwnicki (ed.), Handbook of Railway Vehicle Dynamics.</li>
+<li data-ar="مفاهيم الكانت ونقص الكانت والمحاذاة: EN 13803 (مفاهيم تعليمية فقط هنا، لا تطبيق معياري)." data-en="Cant, cant deficiency and alignment concepts: EN 13803 (educational concepts only here, no standards application).">مفاهيم الكانت ونقص الكانت والمحاذاة: EN 13803 (مفاهيم تعليمية فقط هنا، لا تطبيق معياري).</li>
+<li data-ar="مقاومة المنحنى 600/R والتقارب الزمني وطاقة الرحلة: نماذج مبسطة موسومة داخل الصفحة وفي docs/MODEL_LIMITS.md." data-en="600/R curve resistance, headway and journey energy: labelled simplified models in-page and in docs/MODEL_LIMITS.md.">مقاومة المنحنى 600/R والتقارب الزمني وطاقة الرحلة: نماذج مبسطة موسومة داخل الصفحة وفي docs/MODEL_LIMITS.md.</li>
+<li data-ar="تعليمي فقط: ليس تصميم إشارات أو سكة أو كبح معتمداً ولا شهادة سلامة، ولا بديلاً عن بيانات مركبة وسكة حقيقية ومعايير معتمدة." data-en="Educational only: not certified signalling, track or braking design and not a safety certification, and no substitute for real vehicle/track data and approved standards.">تعليمي فقط: ليس تصميم إشارات أو سكة أو كبح معتمداً ولا شهادة سلامة، ولا بديلاً عن بيانات مركبة وسكة حقيقية ومعايير معتمدة.</li>
+</ul>
+<p class="note"><span data-ar="المراجع الكاملة وحدود النموذج في المستودع:" data-en="Full references and model limits in the repository:">المراجع الكاملة وحدود النموذج في المستودع:</span> <a href="https://github.com/Murtaza-omr/lab-railway-dynamics/blob/main/docs/REFERENCES.md">docs/REFERENCES.md</a> · <a href="https://github.com/Murtaza-omr/lab-railway-dynamics/blob/main/docs/MODEL_LIMITS.md">docs/MODEL_LIMITS.md</a></p>
+</section>
+<footer>
+<p class="big"><span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</span> · Developer: MURTAZA · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 29</p>
+<p><span data-ar="تواصل:" data-en="Contact:">تواصل:</span> Instagram <a href="https://instagram.com/hd34">@hd34</a> · <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a> · <a href="https://github.com/Murtaza-omr/lab-railway-dynamics" data-ar="المستودع" data-en="Repository">المستودع</a></p>
+<p data-ar="تعليمي فقط — النماذج المبسطة موسومة وحدودها موثقة." data-en="Educational only — simplified models are labelled with documented limits.">تعليمي فقط — النماذج المبسطة موسومة وحدودها موثقة.</p>
+</footer>
+</div>
+<button type="button" id="sabBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Sabouna AI / صابونة AI"><span class="eyes" aria-hidden="true"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span></button>
+<div id="sabPanel" role="dialog" aria-modal="false" aria-label="Sabouna AI / صابونة AI">
+<div id="sabHead"><span>صابونة AI · Sabouna AI</span><button type="button" id="sabClose" data-ar="إغلاق" data-en="Close">إغلاق</button></div>
+<div id="sabQuick"></div><p class="note" style="margin:4px 12px" data-ar="أسئلة المختبر تُجاب محلياً؛ الأسئلة العامة تُرسل إلى خدمة صابونة. بيانات CSV الخام لا تُرسل أبداً." data-en="Lab questions are answered locally; general questions are sent to the Sabouna service. Raw CSV data is never sent.">أسئلة المختبر تُجاب محلياً؛ الأسئلة العامة تُرسل إلى خدمة صابونة. بيانات CSV الخام لا تُرسل أبداً.</p>
+<div id="sabMsgs" aria-live="polite"></div>
+<form id="sabForm"><input id="sabInput" type="text" autocomplete="off" maxlength="2000" aria-label="Ask Sabouna / اسأل صابونة" data-ar-ph="اسأل صابونة عن بياناتك الحية أو سؤالاً عاماً…" data-en-ph="Ask Sabouna about your live data or a general question…" placeholder="اسأل صابونة عن بياناتك الحية أو سؤالاً عاماً…"><button type="submit" data-ar="إرسال" data-en="Send">إرسال</button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const G=9.81;
+let lang="ar";
+const t=(ar,en)=>lang==="ar"?ar:en;
+const fmt=(x,d=2)=>{if(x===null||x===undefined||!Number.isFinite(x))return"—";if(x!==0&&(Math.abs(x)>=1e7||Math.abs(x)<1e-4))return x.toExponential(3);return Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});};
+const allFinite=o=>Object.values(o).every(v=>v===null||typeof v!=="number"||Number.isFinite(v));
+const state={traction:null,braking:null,curve:null,headway:null,energy:null,csv:null,csvError:false,synthetic:false,valid:false};
+function logEv(ar,en){const ul=$("eventLog");if(!ul)return;const li=document.createElement("li");const time=document.createElement("time");time.textContent=new Date().toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB",{hour12:false});li.appendChild(time);li.appendChild(document.createTextNode(" — "+t(ar,en)));ul.prepend(li);while(ul.children.length>30)ul.lastChild.remove();}
+function readNum(id,min,max,opts={}){const el=$(id);const raw=el.value.trim();if(raw===""){if(opts.optional)return{value:null,ok:true};return{value:null,ok:false,id};}
+ if(!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(raw))return{value:null,ok:false,id};
+ const v=Number(raw);if(!Number.isFinite(v))return{value:null,ok:false,id};
+ if(opts.minEx?v<=min:v<min)return{value:null,ok:false,id};
+ if(opts.maxEx?v>=max:v>max)return{value:null,ok:false,id};
+ return{value:v,ok:true};}
+function collect(specs){const vals={},bad=[];for(const[id,min,max,opts]of specs){const r=readNum(id,min,max,opts||{});vals[id]=r.value;const el=$(id);if(el&&el.setAttribute)el.setAttribute("aria-invalid",String(!r.ok));if(!r.ok)bad.push(id);}return{vals,bad};}
+function setWarn(id,msgs){$(id).textContent=msgs.join(" ");}
+function invalidMsg(bad){const names=bad.map(id=>{const lab=document.querySelector('label[for="'+id+'"]');return lab?lab.textContent.trim():id;}).join("، ");
+ return t("مدخلات غير صالحة أو خارج النطاق: "+names+" — النتائج المتأثرة مخفية حتى تُصحَّح.","Invalid or out-of-range inputs: "+names.replace(/،/g,",")+" — affected results are hidden until corrected.");}
+function setRes(map){for(const[id,val]of Object.entries(map))$(id).textContent=val;}
+function kpi(id,val){const el=$(id);if(el.textContent!==val){el.textContent=val;const card=el.closest(".kpi");if(card){card.classList.remove("changed");void card.offsetWidth;card.classList.add("changed");setTimeout(()=>card.classList.remove("changed"),700);}}}
+/* ---------- chart helper (dual axis optional) ---------- */
+function drawChart(cv,series,xLabel,yLabel,y2Label){
+ const dpr=Math.min(window.devicePixelRatio||1,2);const W=cv.clientWidth||600,H=cv.clientHeight||230;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=W*dpr;cv.height=H*dpr;}
+ const ctx=cv.getContext("2d");if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ series=series.map(sr=>{let pts=sr.pts.filter(pt=>Number.isFinite(pt[0])&&Number.isFinite(pt[1]));if(pts.length>900){const stride=Math.ceil(pts.length/900);pts=pts.filter((_,i)=>i%stride===0||i===pts.length-1);}return{...sr,pts};}).filter(sr=>sr.pts.length);
+ ctx.fillStyle="rgba(5,10,24,.55)";ctx.fillRect(0,0,W,H);
+ const all=series.flatMap(s=>s.marker?[...s.pts,s.marker]:s.pts);if(!all.length){ctx.fillStyle="#a9bedd";ctx.font="14px system-ui";ctx.textAlign="center";ctx.fillText(t("لا بيانات للرسم — صحّح المدخلات","No data to plot — fix the inputs"),W/2,H/2);return;}
+ let x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0]));if(x1===x0){x1=x0+1;}
+ const padL=58,padR=y2Label?58:16,padT=26,padB=36,iw=W-padL-padR,ih=H-padT-padB;
+ function yRange(axis){const pts=series.filter(s=>(s.axis||1)===axis).flatMap(s=>s.marker?[...s.pts,s.marker]:s.pts);if(!pts.length)return[0,1];
+  let a=Math.min(...pts.map(p=>p[1])),b=Math.max(...pts.map(p=>p[1]));if(a>0)a=Math.min(0,a);if(b<0)b=0;if(b===a)b=a+1;const m=(b-a)*0.08;return[a-m,b+m];}
+ const yr1=yRange(1),yr2=yRange(2);
+ const X=x=>padL+(x-x0)/(x1-x0)*iw;
+ const Y=(y,axis)=>{const r=axis===2?yr2:yr1;return padT+ih-(y-r[0])/(r[1]-r[0])*ih;};
+ ctx.strokeStyle="rgba(125,211,252,.18)";ctx.fillStyle="#a9bedd";ctx.font="11px system-ui";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const yv=yr1[0]+(yr1[1]-yr1[0])*i/4,yy=Y(yv,1);ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(padL+iw,yy);ctx.stroke();
+  ctx.textAlign="right";ctx.fillText(fmt(yv,Math.abs(yv)<10?2:0),padL-6,yy+4);
+  if(y2Label){const yv2=yr2[0]+(yr2[1]-yr2[0])*i/4;ctx.textAlign="left";ctx.fillText(fmt(yv2,Math.abs(yv2)<10?2:0),padL+iw+6,yy+4);}
+  const xv=x0+(x1-x0)*i/4;ctx.textAlign="center";ctx.fillText(fmt(xv,Math.abs(xv)<10?1:0),X(xv),H-20);}
+ if(yr1[0]<0&&yr1[1]>0){ctx.strokeStyle="rgba(251,191,36,.55)";ctx.beginPath();ctx.moveTo(padL,Y(0,1));ctx.lineTo(padL+iw,Y(0,1));ctx.stroke();}
+ ctx.fillStyle="#d9f6ff";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText(xLabel,padL+iw/2,H-4);
+ ctx.textAlign="left";ctx.fillText(yLabel,padL,16);if(y2Label){ctx.textAlign="right";ctx.fillText(y2Label,padL+iw,16);}
+ const colors=["#34d399","#7dd3fc","#c084fc","#fbbf24"];
+ series.forEach((s,si)=>{ctx.strokeStyle=s.color||colors[si%4];ctx.lineWidth=2.4;ctx.beginPath();
+  s.pts.forEach((p,i)=>{const xx=X(p[0]),yy=Y(p[1],s.axis||1);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();
+  if(s.marker){const p=s.marker;ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(X(p[0]),Y(p[1],s.axis||1),5,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.4;ctx.stroke();}
+  ctx.font="bold 11px system-ui";const lw=ctx.measureText?ctx.measureText("— "+s.label).width:160;
+  ctx.fillStyle="rgba(5,10,24,.72)";ctx.fillRect(padL+4,22+si*15,lw+10,15);
+  ctx.fillStyle=s.color||colors[si%4];ctx.textAlign="left";
+  ctx.fillText("— "+s.label,padL+8,34+si*15);});
+}
+/* ---------- Section 1 traction ---------- */
+function computeTraction(){
+ const{vals:v,bad}=collect([["tMass",1,1e8],["tAdhMass",0,1e8],["tA",-1e7,1e7],["tB",-1e5,1e5],["tC",-1e4,1e4],["tSpeed",0,500],["tGrade",-200,200],["tRadius",0,1e6,{optional:true}],["tMu",0,1],["tEff",0.01,1],["tAvail",0,1e5]]);
+ const ids=["rDavis","rGrade","rCurve","rTe","rAdhLim","rAdhMargin","rPwheel","rPin","rAcc"];
+ if(!bad.length&&v.tRadius!==null&&v.tRadius>0&&v.tRadius<10)bad.push("tRadius");
+ if(bad.length||v.tAdhMass>v.tMass){state.traction=null;setRes(Object.fromEntries(ids.map(id=>[id,"—"])));
+  setWarn("tWarn",[bad.length?invalidMsg(bad):t("الكتلة اللاصقة لا يمكن أن تتجاوز الكتلة الكلية.","Adhesive mass cannot exceed total mass.")]);
+  drawChart($("chartTraction"),[],"km/h","kN","MW");return;}
+ const V=v.tSpeed,vel=V/3.6;
+ const davis=v.tA+v.tB*V+v.tC*V*V;
+ const gradeF=v.tMass*G*v.tGrade/1000;
+ const curveF=(v.tRadius&&v.tRadius>0)?(600/v.tRadius)*(v.tMass*G/1000):0;
+ const te=davis+gradeF+curveF;
+ const adhLim=v.tMu*v.tAdhMass*G;
+ const util=adhLim>0?Math.abs(te)/adhLim*100:(te!==0?Infinity:0);
+ const pWheel=te*vel/1e6,pIn=pWheel>=0?pWheel/v.tEff:pWheel*v.tEff;
+ const usable=Math.min(v.tAvail*1000,adhLim);
+ const acc=(usable-te)/v.tMass;
+ state.traction={inputs:v,davis_kN:davis/1000,grade_kN:gradeF/1000,curve_kN:curveF/1000,requiredTE_kN:te/1000,adhesionLimit_kN:adhLim/1000,adhesionMargin_kN:(adhLim-Math.abs(te))/1000,adhesionUtilisation_pct:Number.isFinite(util)?util:null,powerWheel_MW:pWheel,inputPower_MW:pIn,acceleration_mps2:acc};
+ setRes({rDavis:fmt(davis/1000,2),rGrade:fmt(gradeF/1000,2),rCurve:fmt(curveF/1000,2),rTe:fmt(te/1000,2),rAdhLim:fmt(adhLim/1000,2),
+  rAdhMargin:fmt((adhLim-Math.abs(te))/1000,2)+" / "+(Number.isFinite(util)?fmt(util,1):"∞"),rPwheel:fmt(pWheel,3),rPin:fmt(pIn,3),rAcc:fmt(acc,3)});
+ const warns=[];
+ if(te>adhLim)warns.push(t("تحذير: جهد الجر المطلوب يتجاوز حد الالتصاق — انزلاق عجلات متوقع بهذه المدخلات.","Warning: required tractive effort exceeds the adhesion limit — wheel slip expected with these inputs."));
+ if(te<-adhLim)warns.push(t("تحذير: قوة الكبح/التثبيت المطلوبة تتجاوز حد التصاق محاور الدفع بهذه المدخلات.","Warning: required braking/holding force exceeds driven-axle adhesion limit with these inputs."));
+ if(davis<0)warns.push(t("مقاومة ديفيس سالبة بهذه المعاملات — غير فيزيائية عادة، راجع المعاملات.","Davis resistance is negative with these coefficients — usually unphysical, check the coefficients."));
+ if(te<0)warns.push(t("المقاومة الكلية سالبة: الجاذبية تتغلب على المقاومة، فيلزم كبح (أو استرجاع) لا جرّ للحفاظ على السرعة؛ القدرة السالبة تعني ذلك.","Total resistance is negative: gravity overcomes resistance, so braking (or regeneration), not traction, is needed to hold speed; negative power means exactly that."));
+ if(acc<0)warns.push(t("التسارع المتاح سالب: الجهد القابل للاستخدام لا يكفي لتجاوز المقاومة عند هذه السرعة.","Available acceleration is negative: usable effort cannot overcome resistance at this speed."));
+ setWarn("tWarn",warns);
+ const vmaxPlot=Math.max(160,V*1.25),ptsR=[],ptsP=[];
+ for(let s=0;s<=60;s++){const vv=vmaxPlot*s/60;const r=(v.tA+v.tB*vv+v.tC*vv*vv+gradeF+curveF)/1000;ptsR.push([vv,r]);const pw=r*1000*(vv/3.6)/1e6;ptsP.push([vv,pw>=0?pw/v.tEff:pw*v.tEff]);}
+ drawChart($("chartTraction"),[
+  {label:t("المقاومة الكلية kN","Total resistance kN"),pts:ptsR,axis:1,color:"#34d399",marker:[V,te/1000]},
+  {label:t("قدرة الدخل MW","Input power MW"),pts:ptsP,axis:2,color:"#c084fc",marker:[V,pIn]}],
+  t("السرعة km/h","Speed km/h"),"kN","MW");
+}
+/* ---------- Section 2 braking ---------- */
+function computeBraking(){
+ const{vals:v,bad}=collect([["bSpeed",0,500],["bDecel",0.01,5],["bReact",0,60],["bGrade",-200,200],["bMass",1,1e8]]);
+ const ids=["rBEff","rBReact","rBBrake","rBStop","rBTime","rBEnergy","rBMu"];
+ if(bad.length){state.braking=null;setRes(Object.fromEntries(ids.map(id=>[id,"—"])));setWarn("bWarn",[invalidMsg(bad)]);
+  drawChart($("chartBraking"),[],"m","km/h");return;}
+ const vel=v.bSpeed/3.6,aEff=v.bDecel+G*v.bGrade/1000;
+ const reactD=vel*v.bReact,ke=0.5*v.bMass*vel*vel,muReq=v.bDecel/G;
+ if(aEff<=0){state.braking={inputs:v,effectiveDecel_mps2:aEff,reactionDistance_m:reactD,brakingDistance_m:null,stoppingDistance_m:null,stoppingTime_s:null,kineticEnergy_MJ:ke/1e6,kineticEnergy_kWh:ke/3.6e6,requiredAdhesion:muReq,stops:false};
+  setRes({rBEff:fmt(aEff,3),rBReact:fmt(reactD,1),rBBrake:"—",rBStop:"—",rBTime:"—",rBEnergy:fmt(ke/1e6,2)+" / "+fmt(ke/3.6e6,2),rBMu:fmt(muReq,3)});
+  setWarn("bWarn",[t("تحذير صادق: التباطؤ الفعّال صفر أو سالب — ميل النزول يلغي الكبح بهذا النموذج، فالقطار لا يتوقف ولا توجد مسافة توقف منتهية.","Honest warning: effective deceleration is zero or negative — the downhill gradient cancels braking in this model, so the train does not stop and no finite stopping distance exists.")]);
+  drawChart($("chartBraking"),[],"m","km/h");return;}
+ const brakeD=vel*vel/(2*aEff),stopD=reactD+brakeD,stopT=vel===0?0:v.bReact+vel/aEff;
+ state.braking={inputs:v,effectiveDecel_mps2:aEff,reactionDistance_m:reactD,brakingDistance_m:brakeD,stoppingDistance_m:stopD,stoppingTime_s:stopT,kineticEnergy_MJ:ke/1e6,kineticEnergy_kWh:ke/3.6e6,requiredAdhesion:muReq,stops:true};
+ setRes({rBEff:fmt(aEff,3),rBReact:fmt(reactD,1),rBBrake:fmt(brakeD,1),rBStop:fmt(stopD,1),rBTime:fmt(stopT,2),rBEnergy:fmt(ke/1e6,2)+" / "+fmt(ke/3.6e6,2),rBMu:fmt(muReq,3)});
+ setWarn("bWarn",muReq>0.2?[t("معامل الالتصاق المطلوب مرتفع جداً (>0.20) — غير واقعي عادة لسكة فولاذية.","Required adhesion is very high (>0.20) — usually unrealistic for steel rail.")]:[]);
+ const pts=[];for(let s=0;s<=60;s++){const d=stopD*s/60;let vv;if(d<=reactD)vv=v.bSpeed;else vv=Math.sqrt(Math.max(0,vel*vel-2*aEff*(d-reactD)))*3.6;pts.push([d,vv]);}
+ drawChart($("chartBraking"),[{label:t("السرعة km/h","Speed km/h"),pts,color:"#7dd3fc"}],t("المسافة m","Distance m"),"km/h");
+}
+/* ---------- Section 3 curve ---------- */
+function computeCurve(){
+ const{vals:v,bad}=collect([["cRadius",10,1e6],["cSpeed",0,500],["cGauge",500,3000],["cCant",0,500],["cLimit",0,500]]);
+ const ids=["rCEq","rCDef","rCUnbal","rCVmax","rCVeq"];
+ if(bad.length){state.curve=null;setRes(Object.fromEntries(ids.map(id=>[id,"—"])));setWarn("cWarn",[invalidMsg(bad)]);
+  drawChart($("chartCurve"),[],"km/h","mm");return;}
+ const vel=v.cSpeed/3.6;
+ const hEq=v.cGauge*vel*vel/(G*v.cRadius);
+ const def=hEq-v.cCant,unbal=G*def/v.cGauge;
+ const vmax=Math.sqrt(G*v.cRadius*(v.cCant+v.cLimit)/v.cGauge)*3.6;
+ const veq=Math.sqrt(G*v.cRadius*v.cCant/v.cGauge)*3.6;
+ state.curve={inputs:v,equilibriumCant_mm:hEq,cantDeficiency_mm:def,unbalancedAccel_mps2:unbal,maxSpeed_kmh:vmax,equilibriumSpeed_kmh:veq};
+ setRes({rCEq:fmt(hEq,1),rCDef:fmt(def,1),rCUnbal:fmt(unbal,3),rCVmax:fmt(vmax,1),rCVeq:fmt(veq,1)});
+ const warns=[];
+ if(def>v.cLimit)warns.push(t("نقص الكانت يتجاوز الحد المدخل — السرعة أعلى من المسموح بهذا النموذج التعليمي.","Cant deficiency exceeds the entered limit — speed is above what this educational model allows."));
+ if(v.cCant/v.cGauge>0.25)warns.push(t("الكانت كبير جداً نسبة لقياس السكة — هندسة غير واقعية عادة.","Cant is very large relative to gauge — usually unrealistic geometry."));
+ if(def<0)warns.push(t("فائض كانت: الكانت الفعلي أكبر من كانت التوازن عند هذه السرعة (قطارات بطيئة/واقفة تضغط القضيب الداخلي).","Cant excess: actual cant exceeds equilibrium cant at this speed (slow/stopped trains load the inner rail)."));
+ setWarn("cWarn",warns);
+ const vmaxPlot=Math.max(200,v.cSpeed*1.3,vmax*1.15),pts=[];
+ for(let s=0;s<=60;s++){const vv=vmaxPlot*s/60,ms=vv/3.6;pts.push([vv,v.cGauge*ms*ms/(G*v.cRadius)-v.cCant]);}
+ drawChart($("chartCurve"),[{label:t("نقص الكانت mm","Cant deficiency mm"),pts,color:"#34d399",marker:[v.cSpeed,def]},
+  {label:t("حد النقص mm","Deficiency limit mm"),pts:[[0,v.cLimit],[vmaxPlot,v.cLimit]],color:"#fbbf24"}],
+  t("السرعة km/h","Speed km/h"),"mm");
+}
+/* ---------- Section 4 headway ---------- */
+function computeHeadway(){
+ const{vals:v,bad}=collect([["hSpeed",0.1,500],["hDecel",0.01,5],["hReact",0,60],["hLength",0,5000],["hMargin",0,5000],["hDwell",0,3600]]);
+ const ids=["rHBrake","rHBlock","rHHead","rHCap"];
+ if(bad.length){state.headway=null;setRes(Object.fromEntries(ids.map(id=>[id,"—"])));setWarn("hWarn",[invalidMsg(bad)]);
+  drawChart($("chartHeadway"),[],"km/h","s");return;}
+ const vel=v.hSpeed/3.6,brakeD=vel*vel/(2*v.hDecel);
+ const block=vel*v.hReact+brakeD+v.hLength+v.hMargin;
+ const head=block/vel+v.hDwell;
+ const cap=3600/head;
+ state.headway={inputs:v,brakingDistance_m:brakeD,minBlockDistance_m:block,minHeadway_s:head,theoreticalCapacity_trainsPerHour:cap};
+ setRes({rHBrake:fmt(brakeD,1),rHBlock:fmt(block,1),rHHead:fmt(head,2),rHCap:fmt(cap,2)});
+ const hw=[];if(cap>60)hw.push(t("السعة النظرية عالية جداً (>60 قطار/ساعة) — النموذج المبسط لا يمثل تشغيلاً حقيقياً بهذه المدخلات.","Theoretical capacity is very high (>60 trains/h) — the simplified model does not represent real operation with these inputs."));
+ if(v.hDecel/G>0.2)hw.push(t("تباطؤ الكبح يتطلب التصاقاً مرتفعاً جداً (>0.20) — غير واقعي عادة لسكة فولاذية.","Brake deceleration implies very high adhesion (>0.20) — usually unrealistic for steel rail."));
+ setWarn("hWarn",hw);
+ const vmaxPlot=Math.max(200,v.hSpeed*1.3),pts=[];
+ for(let s=1;s<=60;s++){const vv=vmaxPlot*s/60,ms=vv/3.6;pts.push([vv,v.hReact+ms/(2*v.hDecel)+(v.hLength+v.hMargin)/ms+v.hDwell]);}
+ drawChart($("chartHeadway"),[{label:t("أدنى تقارب s","Minimum headway s"),pts,color:"#c084fc",marker:[v.hSpeed,head]}],
+  t("السرعة km/h","Speed km/h"),"s");
+}
+/* ---------- Section 5 energy ---------- */
+function computeEnergy(){
+ const{vals:v,bad}=collect([["eMass",1,1e8],["eDist",0.001,1e6],["eDh",-1e5,1e5],["eRes",0,1e8],["eEff",0.01,1],["eRegen",0,1]]);
+ const ids=["rERes","rEPot","rETrac","rERegen","rENet","rESpec"];
+ if(bad.length){state.energy=null;setRes(Object.fromEntries(ids.map(id=>[id,"—"])));setWarn("eWarn",[invalidMsg(bad)]);
+  drawChart($("chartEnergy"),[],"km","kWh");return;}
+ const wRes=v.eRes*v.eDist*1000/3.6e6;
+ const wPot=v.eMass*G*v.eDh/3.6e6;
+ const wNet=wRes+wPot;
+ const eTrac=Math.max(wNet,0)/v.eEff;
+ const eRegen=v.eRegen*Math.max(-wNet,0);
+ const eNet=eTrac-eRegen;
+ const spec=eNet/((v.eMass/1000)*v.eDist);
+ state.energy={inputs:v,resistanceWork_kWh:wRes,potentialChange_kWh:wPot,tractionEnergy_kWh:eTrac,regenerated_kWh:eRegen,netEnergy_kWh:eNet,specificEnergy_kWhPerTonneKm:spec};
+ setRes({rERes:fmt(wRes,2),rEPot:fmt(wPot,2),rETrac:fmt(eTrac,2),rERegen:fmt(eRegen,2),rENet:fmt(eNet,2),rESpec:fmt(spec,5)});
+ setWarn("eWarn",eNet<0?[t("الطاقة الصافية سالبة: النزول يولّد أكثر مما تستهلكه الرحلة بهذه المدخلات — يتطلب شبكة متقبّلة، والنموذج لا يتحقق من ذلك.","Net energy is negative: descent generates more than the journey consumes with these inputs — a receptive network is required, which the model does not verify.")]:[]);
+ const pts=[];for(let s=0;s<=40;s++){const d=v.eDist*s/40;pts.push([d,eNet*d/v.eDist]);}
+ drawChart($("chartEnergy"),[{label:t("طاقة صافية تراكمية kWh (خطي)","Cumulative net energy kWh (linear)"),pts,color:"#34d399",marker:[v.eDist,eNet]}],
+  t("المسافة km","Distance km"),"kWh");
+}
+/* ---------- Section 6 strict CSV ---------- */
+const CSV_IDS=["rCsvDist","rCsvDur","rCsvMean","rCsvMax","rCsvAcc","rCsvDec","rCsvStops","rCsvFinal"];
+function clearCsv(){state.csv=null;setRes(Object.fromEntries(CSV_IDS.map(id=>[id,"—"])));
+ drawChart($("chartCsv"),[],"s","km/h");updateDashboard();}
+function csvFail(ar,en){state.csvError=true;state.synthetic=false;state.csvRowsCache=null;state.csvWarnPair=[ar,en];clearCsv();setWarn("csvWarn",[t(ar,en)]);
+ logEv("رُفض ملف CSV: "+ar,"CSV rejected: "+en);}
+function analyseCsv(text,synthetic){
+ state.synthetic=!!synthetic;
+ if(new Blob([text]).size>5*1024*1024)return csvFail("الحجم يتجاوز 5 MB.","Size exceeds 5 MB.");
+ const lines=text.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/);
+ let i=0;while(i<lines.length&&lines[i].trim()==="")i++;
+ if(i>=lines.length)return csvFail("الملف فارغ — يلزم ترويسة time_s,speed_kmh و3 صفوف على الأقل.","Empty input — header time_s,speed_kmh and at least 3 rows are required.");
+ const header=lines[i].split(",").map(s=>s.trim().toLowerCase());
+ if(header.length!==2||header[0]!=="time_s"||header[1]!=="speed_kmh")
+  return csvFail("الترويسة يجب أن تكون بالضبط time_s,speed_kmh كأول صف غير فارغ.","Header must be exactly time_s,speed_kmh as the first non-empty row.");
+ const rows=[];const numRe=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+ for(let j=i+1;j<lines.length;j++){const line=lines[j].trim();if(line==="")continue;
+  if(line.includes('"'))return csvFail("الاقتباس غير مسموح في الصف "+(j+1)+" — أعداد عادية فقط.","Quoting is not allowed at row "+(j+1)+" — plain numerals only.");
+  const parts=line.split(",");if(parts.length!==2)return csvFail("الصف "+(j+1)+" يجب أن يحوي عمودين بالضبط.","Row "+(j+1)+" must have exactly two columns.");
+  const a=parts[0].trim(),b=parts[1].trim();
+  if(!numRe.test(a)||!numRe.test(b))return csvFail("قيمة غير عددية في الصف "+(j+1)+".","Non-numeric value at row "+(j+1)+".");
+  const time=Number(a),speed=Number(b);
+  if(!Number.isFinite(time)||!Number.isFinite(speed))return csvFail("قيمة غير منتهية في الصف "+(j+1)+".","Non-finite value at row "+(j+1)+".");
+  if(time<0||time>1e7)return csvFail("الزمن خارج 0–10,000,000 s في الصف "+(j+1)+".","Time outside 0–10,000,000 s at row "+(j+1)+".");
+  if(speed<0||speed>400)return csvFail("السرعة خارج 0–400 km/h في الصف "+(j+1)+".","Speed outside 0–400 km/h at row "+(j+1)+".");
+  if(rows.length&&time<=rows[rows.length-1][0])return csvFail("الزمن يجب أن يتزايد قطعاً (الصف "+(j+1)+").","Time must strictly increase (row "+(j+1)+").");
+  rows.push([time,speed]);
+  if(rows.length>20000)return csvFail("أكثر من 20000 صف بيانات.","More than 20000 data rows.");}
+ if(rows.length<3)return csvFail("يلزم 3 صفوف بيانات على الأقل.","At least 3 data rows are required.");
+ let distM=0,maxAcc=-Infinity,maxDec=0,stops=0,moving=false;
+ for(let k=1;k<rows.length;k++){const dt=rows[k][0]-rows[k-1][0];
+  distM+=(rows[k][1]+rows[k-1][1])/2/3.6*dt;
+  const acc=(rows[k][1]-rows[k-1][1])/3.6/dt;
+  if(acc>maxAcc)maxAcc=acc;if(-acc>maxDec)maxDec=-acc;}
+ for(const[,sp]of rows){if(sp>0.5)moving=true;else if(moving){stops++;moving=false;}}
+ const dur=rows[rows.length-1][0]-rows[0][0];
+ const maxSpeed=Math.max(...rows.map(r=>r[1]));
+ const meanSpeed=dur>0?distM/dur*3.6:0;
+ if(![distM,dur,meanSpeed,maxSpeed,maxAcc,maxDec].every(Number.isFinite))return csvFail("قيم مشتقة غير منتهية — راجع فواصل الزمن.","Non-finite derived values — check time spacing.");
+ state.csv={rows:rows.length,distance_km:distM/1000,duration_s:dur,meanSpeed_kmh:meanSpeed,maxSpeed_kmh:maxSpeed,
+  maxAcceleration_mps2:Math.max(0,maxAcc),maxDeceleration_mps2:maxDec,stops,finalSpeed_kmh:rows[rows.length-1][1],syntheticSample:!!synthetic};
+ state.csvError=false;
+ setRes({rCsvDist:fmt(distM/1000,4),rCsvDur:fmt(dur,2),rCsvMean:fmt(meanSpeed,2),rCsvMax:fmt(maxSpeed,2),
+  rCsvAcc:fmt(Math.max(0,maxAcc),3),rCsvDec:fmt(maxDec,3),rCsvStops:String(stops),rCsvFinal:fmt(rows[rows.length-1][1],2)});
+ state.csvWarnPair=synthetic?["هذه عيّنة اصطناعية موسومة للتجربة فقط — ليست قياس قطار حقيقي.","This is a labelled synthetic sample for trying the tool — not a real train measurement."]:null;
+ setWarn("csvWarn",state.csvWarnPair?[t(state.csvWarnPair[0],state.csvWarnPair[1])]:[]);
+ drawChart($("chartCsv"),[{label:t("السرعة km/h","Speed km/h"),pts:rows,color:"#7dd3fc"}],t("الزمن s","Time s"),"km/h");
+ logEv("حُلّل ملف سرعة CSV: "+rows.length+" صفاً، مسافة "+fmt(distM/1000,3)+" km"+(synthetic?" (عيّنة اصطناعية موسومة)":""),
+       "Speed CSV analysed: "+rows.length+" rows, distance "+fmt(distM/1000,3)+" km"+(synthetic?" (labelled synthetic sample)":""));
+ updateDashboard();
+}
+const SYNTHETIC_CSV="time_s,speed_kmh\n0,0\n10,18\n20,36\n30,54\n40,72\n50,80\n80,80\n110,80\n120,62\n130,44\n140,26\n150,8\n155,0\n175,0\n185,20\n195,40\n205,60\n230,60\n240,40\n250,20\n260,0";
+/* ---------- dashboard + export ---------- */
+function updateDashboard(){
+ for(const k of["traction","braking","curve","headway","energy","csv"])if(state[k]&&!allFinite(state[k]))state[k]=null;
+ const tr=state.traction,br=state.braking,cu=state.curve,he=state.headway,en=state.energy,cs=state.csv;
+ kpi("kTe",tr?fmt(tr.requiredTE_kN,2):"—");
+ kpi("kAdh",tr?(tr.adhesionUtilisation_pct===null?"∞":fmt(tr.adhesionUtilisation_pct,1)):"—");
+ kpi("kPin",tr?fmt(tr.inputPower_MW,3):"—");
+ kpi("kAcc",tr?fmt(tr.acceleration_mps2,3):"—");
+ kpi("kStop",br&&br.stoppingDistance_m!==null?fmt(br.stoppingDistance_m,1):"—");
+ kpi("kDec",br?fmt(br.effectiveDecel_mps2,3):"—");
+ kpi("kCantDef",cu?fmt(cu.cantDeficiency_mm,1):"—");
+ kpi("kVmax",cu?fmt(cu.maxSpeed_kmh,1):"—");
+ kpi("kHead",he?fmt(he.minHeadway_s,2):"—");
+ kpi("kCap",he?fmt(he.theoreticalCapacity_trainsPerHour,2):"—");
+ kpi("kEnergy",en?fmt(en.netEnergy_kWh,2):"—");
+ kpi("kCsvDist",cs?fmt(cs.distance_km,3):"—");
+ state.valid=!!(tr&&br&&cu&&he&&en&&!state.csvError);
+}
+function computeAll(){computeTraction();computeBraking();computeCurve();computeHeadway();computeEnergy();
+ if(state.csv&&state.csvRowsCache)drawChart($("chartCsv"),[{label:t("السرعة km/h","Speed km/h"),pts:state.csvRowsCache,color:"#7dd3fc"}],t("الزمن s","Time s"),"km/h");
+ else drawChart($("chartCsv"),[],"s","km/h");
+ if(state.csvWarnPair)setWarn("csvWarn",[t(state.csvWarnPair[0],state.csvWarnPair[1])]);
+ updateDashboard();}
+function exportData(){return{lab:"LAB 29 — Railway Engineering & Train Dynamics Lab",developer:"Developer Mortada / المطور مرتضى",
+ exportedAt:new Date().toISOString(),valid:state.valid,syntheticSample:!!(state.csv&&state.csv.syntheticSample),
+ labelledSimplifiedModels:["curve resistance 600/R N/kN","constant-deceleration braking","cant equilibrium using entered gauge","simplified headway/block model","linear cumulative journey energy"],
+ educationalOnly:"Not signalling/track/braking design or safety certification.",
+ csvError:!!state.csvError,warnings:["tWarn","bWarn","cWarn","hWarn","eWarn","csvWarn"].map(id=>$(id).textContent).filter(Boolean),
+ traction:state.traction,braking:state.braking,curve:state.curve,headway:state.headway,energy:state.energy,csv:state.csv};}
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);}
+function csvCell(v){let s=v===null||v===undefined?"":String(v);
+ if(!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s.trim())&&/^[=+\-@\t\r|%]/.test(s.trimStart()))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+function flatten(obj,prefix,out){for(const[k,v]of Object.entries(obj)){const key=prefix?prefix+"."+k:k;
+ if(v&&typeof v==="object"&&!Array.isArray(v))flatten(v,key,out);else out.push([key,Array.isArray(v)?v.join("; "):v]);}return out;}
+$("expJson").addEventListener("click",()=>{download("lab29-railway-results.json",JSON.stringify(exportData(),null,2),"application/json");
+ logEv("صُدّرت النتائج JSON","Results exported as JSON");});
+$("expCsv").addEventListener("click",()=>{const rows=flatten(exportData(),"",[]);
+ download("lab29-railway-results.csv","\uFEFFkey,value\n"+rows.map(r=>csvCell(r[0])+","+csvCell(r[1])).join("\n"),"text/csv");
+ logEv("صُدّرت النتائج CSV","Results exported as CSV");});
+$("ePrefill").addEventListener("click",()=>{const tr=state.traction;
+ if(!tr){setWarn("eWarn",[t("صحّح مدخلات القسم ١ أولاً.","Fix Section 1 inputs first.")]);return;}
+ const f=(tr.davis_kN+tr.curve_kN)*1000;
+ if(f<0){setWarn("eWarn",[t("مقاومة ديفيس+المنحنى في القسم ١ سالبة — لا تصلح مقاومة متوسطة موجبة، لم تُملأ.","Section 1 Davis+curve resistance is negative — not usable as a positive mean resistance, not filled.")]);return;}
+ if(f>1e8){setWarn("eWarn",[t("مقاومة القسم ١ تتجاوز حد القسم ٥ (10⁸ N) — لم تُملأ.","Section 1 resistance exceeds the Section 5 cap (1e8 N) — not filled.")]);return;}
+ $("eRes").value=String(Math.round(f*100)/100);computeAll();
+ logEv("مُلئت المقاومة من القسم ١ (ديفيس+منحنى بلا ميل): "+fmt(f,0)+" N","Resistance prefilled from Section 1 (Davis+curve, excl. gradient): "+fmt(f,0)+" N");});
+$("csvAnalyse").addEventListener("click",()=>{state.csvRowsCache=null;analyseCsv($("csvText").value,false);
+ if(state.csv)state.csvRowsCache=$("csvText").value.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/).slice(1).map(l=>l.split(",").map(Number)).filter(r=>r.length===2&&r.every(Number.isFinite));});
+$("csvSample").addEventListener("click",()=>{$("csvText").value=SYNTHETIC_CSV;analyseCsv(SYNTHETIC_CSV,true);
+ state.csvRowsCache=SYNTHETIC_CSV.split("\n").slice(1).map(l=>l.split(",").map(Number));});
+$("csvClear").addEventListener("click",()=>{$("csvText").value="";state.csvError=false;state.synthetic=false;state.csvRowsCache=null;
+ setWarn("csvWarn",[]);clearCsv();logEv("مُسح ملف CSV","CSV cleared");});
+$("csvFile").addEventListener("change",ev=>{const f=ev.target.files[0];if(!f)return;
+ if(f.size>5*1024*1024){csvFail("الملف يتجاوز 5 MB.","File exceeds 5 MB.");ev.target.value="";return;}
+ f.text().then(txt=>{$("csvText").value=txt;analyseCsv(txt,false);
+  if(state.csv)state.csvRowsCache=txt.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/).slice(1).map(l=>l.split(",").map(Number)).filter(r=>r.length===2&&r.every(Number.isFinite));
+  ev.target.value="";}).catch(()=>{csvFail("تعذّرت قراءة الملف.","Could not read the file.");ev.target.value="";});});
+$("csvText").addEventListener("input",()=>{if(state.csv||state.csvError){state.csvError=false;state.synthetic=false;state.csvRowsCache=null;
+ state.csvWarnPair=["عُدّل النص بعد التحليل — اضغط «حلّل ملف السرعة» مجدداً.","Text edited after analysis — press Analyse speed profile again."];clearCsv();
+ setWarn("csvWarn",[t(state.csvWarnPair[0],state.csvWarnPair[1])]);}});
+let computeQueued=false;
+function queueCompute(){if(computeQueued)return;computeQueued=true;requestAnimationFrame(()=>{computeQueued=false;computeAll();});}
+document.querySelectorAll("section.card input[type=number]").forEach(el=>el.addEventListener("input",queueCompute));
+/* ---------- language ---------- */
+function setLang(next,announce=true){lang=next;document.documentElement.lang=next;
+ document.documentElement.dir=next==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(el=>{el.textContent=next==="ar"?el.dataset.ar:el.dataset.en;});
+ document.querySelectorAll("[data-ar-ph]").forEach(el=>{el.placeholder=next==="ar"?el.dataset.arPh:el.dataset.enPh;});
+ $("langAr").setAttribute("aria-pressed",String(next==="ar"));
+ $("langEn").setAttribute("aria-pressed",String(next==="en"));
+ try{const u=new URL(location.href);u.searchParams.set("lang",next);history.replaceState(null,"",u);}catch(e){}
+ buildQuick();computeAll();
+ if(announce)logEv("بُدّلت اللغة إلى العربية","Language switched to English");}
+$("langAr").addEventListener("click",()=>setLang("ar"));
+$("langEn").addEventListener("click",()=>setLang("en"));
+let resizeTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(computeAll,180);});
+/* ---------- Sabouna AI (local live-data answers + general service) ---------- */
+const sabHistory=[];let sabBusy=false,sabGreeted=false;
+function sabNormalize(s){return s.toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/[؟،؛?!.,]/g," ").replace(/ة/g,"ه").replace(/ى/g,"ي");}
+function sabLocal(raw){
+ const q=sabNormalize(raw);const has=(...ws)=>ws.some(w=>q.includes(sabNormalize(w)));
+ const tr=state.traction,br=state.braking,cu=state.curve,he=state.headway,en=state.energy,cs=state.csv;
+ const noData=t("صحّح مدخلات القسم أولاً ثم اسألني مجدداً.","Fix that section's inputs first, then ask me again.");
+ if(has("تواصل","انستغرام","انستقرام","هاتف","contact","instagram","phone"))
+  return t("تواصل المطور مرتضى: إنستغرام @hd34، هاتف +17633422732 و+447576061496.","Developer Mortada contact: Instagram @hd34, phone +17633422732 and +447576061496.");
+ if(has("من صنعك","من صانعك","صانعك","من طورك","من عملك","من انشاك","who made","who developed","who created","your developer","your creator"))
+  return t("أنا صابونة AI، صنعني وطوّرني المطور مرتضى / Developer Mortada.","I am Sabouna AI, made and developed by Developer Mortada / المطور مرتضى.");
+ if(has("اسمك","من انت","من أنت","your name","who are you","which ai"))
+  return t("أنا صابونة AI، مساعدة هذا المختبر. اسألني عن جهد الجر، الكبح، الكانت، التقارب، الطاقة أو ملف CSV.","I am Sabouna AI, this lab's assistant. Ask me about tractive effort, braking, cant, headway, energy or the CSV profile.");
+ if(has("مراجع","معادلات","references","equations"))
+  return t("المراجع: Profillidis (إدارة وهندسة السكك)، Iwnicki Handbook of Railway Vehicle Dynamics، ومفاهيم EN 13803 تعليمياً فقط. التفاصيل في قسم المعادلات والمراجع وdocs/REFERENCES.md.","References: Profillidis (Railway Management and Engineering), Iwnicki Handbook of Railway Vehicle Dynamics, and EN 13803 concepts educationally only. See the equations/references section and docs/REFERENCES.md.");
+ if(has("تصدير","صدّر","صدر النتائج","export"))
+  return t("صدّر من لوحة التحكم: زر JSON أو CSV — يشمل المدخلات والنتائج وعلم valid والتحذيرات والنماذج المبسطة الموسومة.","Export from the dashboard: JSON or CSV button — includes inputs, results, valid flag, warnings and labelled simplified models.");
+ if(has("كيف استخدم","طريقه الاستخدام","how to use","how do i use"))
+  return t("غيّر أي مدخل فتتحدث لوحة التحكم والرسوم فوراً. الأقسام: ١ جر وديفيس، ٢ كبح، ٣ كانت، ٤ تقارب وسعة، ٥ طاقة، ٦ ملف سرعة CSV (الصق ثم «حلّل»). صدّر JSON/CSV من اللوحة.","Change any input and the dashboard and plots update instantly. Sections: 1 traction/Davis, 2 braking, 3 cant, 4 headway/capacity, 5 energy, 6 speed CSV (paste then Analyse). Export JSON/CSV from the dashboard.");
+ if(has("ديفيس","مقاومه","جهد الجر","الجر","التصاق","davis","resistance","traction","adhesion","tractive")){
+  if(!tr)return noData;
+  return t("من بياناتك الحية: مقاومة ديفيس "+fmt(tr.davis_kN,2)+" kN، ميل "+fmt(tr.grade_kN,2)+" kN، منحنى تقريبي "+fmt(tr.curve_kN,2)+" kN، جهد الجر المطلوب "+fmt(tr.requiredTE_kN,2)+" kN، حد الالتصاق "+fmt(tr.adhesionLimit_kN,2)+" kN (استغلال "+(tr.adhesionUtilisation_pct===null?"∞":fmt(tr.adhesionUtilisation_pct,1))+"%)، قدرة الدخل "+fmt(tr.inputPower_MW,3)+" MW، التسارع المتاح "+fmt(tr.acceleration_mps2,3)+" m/s².",
+           "From your live data: Davis resistance "+fmt(tr.davis_kN,2)+" kN, gradient "+fmt(tr.grade_kN,2)+" kN, approximate curve "+fmt(tr.curve_kN,2)+" kN, required tractive effort "+fmt(tr.requiredTE_kN,2)+" kN, adhesion limit "+fmt(tr.adhesionLimit_kN,2)+" kN (utilisation "+(tr.adhesionUtilisation_pct===null?"∞":fmt(tr.adhesionUtilisation_pct,1))+"%), input power "+fmt(tr.inputPower_MW,3)+" MW, available acceleration "+fmt(tr.acceleration_mps2,3)+" m/s².");}
+ if(has("كبح","توقف","فرامل","brak","stopping")){
+  if(!br)return noData;
+  if(!br.stops)return t("من بياناتك الحية: التباطؤ الفعّال "+fmt(br.effectiveDecel_mps2,3)+" m/s² — صفر أو سالب، فالقطار لا يتوقف بهذا النموذج ولا مسافة توقف منتهية.","From your live data: effective deceleration "+fmt(br.effectiveDecel_mps2,3)+" m/s² — zero or negative, so the train does not stop in this model and no finite stopping distance exists.");
+  return t("من بياناتك الحية: تباطؤ فعّال "+fmt(br.effectiveDecel_mps2,3)+" m/s²، مسافة توقف كلية "+fmt(br.stoppingDistance_m,1)+" m (رد فعل "+fmt(br.reactionDistance_m,1)+" + كبح "+fmt(br.brakingDistance_m,1)+")، زمن "+fmt(br.stoppingTime_s,2)+" s، طاقة حركية "+fmt(br.kineticEnergy_MJ,2)+" MJ، التصاق مطلوب "+fmt(br.requiredAdhesion,3)+".",
+           "From your live data: effective deceleration "+fmt(br.effectiveDecel_mps2,3)+" m/s², total stopping distance "+fmt(br.stoppingDistance_m,1)+" m (reaction "+fmt(br.reactionDistance_m,1)+" + braking "+fmt(br.brakingDistance_m,1)+"), time "+fmt(br.stoppingTime_s,2)+" s, kinetic energy "+fmt(br.kineticEnergy_MJ,2)+" MJ, required adhesion "+fmt(br.requiredAdhesion,3)+".");}
+ if(has("كانت","منحنى","رفع السكه","curve","superelevation")||/\bcant\b/.test(q)){
+  if(!cu)return noData;
+  return t("من بياناتك الحية: كانت التوازن التقريبي "+fmt(cu.equilibriumCant_mm,1)+" mm، نقص الكانت "+fmt(cu.cantDeficiency_mm,1)+" mm، تسارع جانبي غير متوازن "+fmt(cu.unbalancedAccel_mps2,3)+" m/s²، أقصى سرعة للمنحنى "+fmt(cu.maxSpeed_kmh,1)+" km/h.",
+           "From your live data: approximate equilibrium cant "+fmt(cu.equilibriumCant_mm,1)+" mm, cant deficiency "+fmt(cu.cantDeficiency_mm,1)+" mm, unbalanced lateral acceleration "+fmt(cu.unbalancedAccel_mps2,3)+" m/s², max curve speed "+fmt(cu.maxSpeed_kmh,1)+" km/h.");}
+ if(has("تقارب","بلوك","سعه","headway","block","capacity")){
+  if(!he)return noData;
+  return t("من بياناتك الحية (نموذج مبسط موسوم): مسافة كبح "+fmt(he.brakingDistance_m,1)+" m، مسافة بلوك دنيا "+fmt(he.minBlockDistance_m,1)+" m، أدنى تقارب "+fmt(he.minHeadway_s,2)+" s، سعة نظرية "+fmt(he.theoreticalCapacity_trainsPerHour,2)+" قطار/ساعة.",
+           "From your live data (labelled simplified model): braking distance "+fmt(he.brakingDistance_m,1)+" m, minimum block distance "+fmt(he.minBlockDistance_m,1)+" m, minimum headway "+fmt(he.minHeadway_s,2)+" s, theoretical capacity "+fmt(he.theoreticalCapacity_trainsPerHour,2)+" trains/h.");}
+ if(has("طاقه","استرجاع","energy","regenerat")){
+  if(!en)return noData;
+  return t("من بياناتك الحية: شغل مقاومة "+fmt(en.resistanceWork_kWh,2)+" kWh، طاقة وضع موقّعة "+fmt(en.potentialChange_kWh,2)+" kWh، جر مدخل "+fmt(en.tractionEnergy_kWh,2)+" kWh، مسترجع من الفائض فقط "+fmt(en.regenerated_kWh,2)+" kWh، صافي "+fmt(en.netEnergy_kWh,2)+" kWh ("+fmt(en.specificEnergy_kWhPerTonneKm,5)+" kWh/(t·km)).",
+           "From your live data: resistance work "+fmt(en.resistanceWork_kWh,2)+" kWh, signed potential change "+fmt(en.potentialChange_kWh,2)+" kWh, traction input "+fmt(en.tractionEnergy_kWh,2)+" kWh, regenerated from excess only "+fmt(en.regenerated_kWh,2)+" kWh, net "+fmt(en.netEnergy_kWh,2)+" kWh ("+fmt(en.specificEnergy_kWhPerTonneKm,5)+" kWh/(t·km)).");}
+ if(has("csv","ملف سرعه","عيّنه","عينه","profile","sample")){
+  if(!cs)return t("لا ملف CSV محللاً بعد: الصق time_s,speed_kmh في القسم ٦ واضغط «حلّل»، أو جرّب العيّنة الاصطناعية الموسومة.","No CSV analysed yet: paste time_s,speed_kmh in Section 6 and press Analyse, or try the labelled synthetic sample.");
+  return t("من ملف CSV المحلل"+(cs.syntheticSample?" (عيّنة اصطناعية موسومة)":"")+": مسافة "+fmt(cs.distance_km,3)+" km، مدة "+fmt(cs.duration_s,1)+" s، سرعة متوسطة "+fmt(cs.meanSpeed_kmh,2)+" وقصوى "+fmt(cs.maxSpeed_kmh,2)+" km/h، توقفات "+cs.stops+".",
+           "From the analysed CSV"+(cs.syntheticSample?" (labelled synthetic sample)":"")+": distance "+fmt(cs.distance_km,3)+" km, duration "+fmt(cs.duration_s,1)+" s, mean speed "+fmt(cs.meanSpeed_kmh,2)+" and max "+fmt(cs.maxSpeed_kmh,2)+" km/h, stops "+cs.stops+".");}
+ if(has("حدود","نموذج","دقه","limits","model","accurate"))
+  return t("النماذج المبسطة موسومة: مقاومة منحنى 600/R، كبح بتباطؤ ثابت، كانت بقياس السكة المدخل، تقارب تعليمي محافظ، طاقة تراكمية خطية. تعليمي فقط — ليس تصميم إشارات/سكة ولا شهادة سلامة. التفاصيل docs/MODEL_LIMITS.md.",
+           "Labelled simplifications: 600/R curve resistance, constant-deceleration braking, cant using entered gauge, conservative educational headway, linear cumulative energy. Educational only — not signalling/track design or safety certification. See docs/MODEL_LIMITS.md.");
+ if(has("لوحه","مؤشر","dashboard","kpi"))
+  return t("لوحة التحكم الحية الآن: جهد جر "+(tr?fmt(tr.requiredTE_kN,2)+" kN":"—")+"، استغلال التصاق "+(tr&&tr.adhesionUtilisation_pct!==null?fmt(tr.adhesionUtilisation_pct,1)+"%":"—")+"، قدرة دخل "+(tr?fmt(tr.inputPower_MW,3)+" MW":"—")+"، مسافة توقف "+(br&&br.stoppingDistance_m!==null?fmt(br.stoppingDistance_m,1)+" m":"—")+"، نقص كانت "+(cu?fmt(cu.cantDeficiency_mm,1)+" mm":"—")+"، تقارب "+(he?fmt(he.minHeadway_s,2)+" s":"—")+"، سعة "+(he?fmt(he.theoreticalCapacity_trainsPerHour,2):"—")+" قطار/ساعة، طاقة صافية "+(en?fmt(en.netEnergy_kWh,2)+" kWh":"—")+"، مسافة CSV "+(cs?fmt(cs.distance_km,3)+" km":"—")+".",
+           "Live dashboard now: tractive effort "+(tr?fmt(tr.requiredTE_kN,2)+" kN":"—")+", adhesion utilisation "+(tr&&tr.adhesionUtilisation_pct!==null?fmt(tr.adhesionUtilisation_pct,1)+"%":"—")+", input power "+(tr?fmt(tr.inputPower_MW,3)+" MW":"—")+", stopping distance "+(br&&br.stoppingDistance_m!==null?fmt(br.stoppingDistance_m,1)+" m":"—")+", cant deficiency "+(cu?fmt(cu.cantDeficiency_mm,1)+" mm":"—")+", headway "+(he?fmt(he.minHeadway_s,2)+" s":"—")+", capacity "+(he?fmt(he.theoreticalCapacity_trainsPerHour,2):"—")+" trains/h, net energy "+(en?fmt(en.netEnergy_kWh,2)+" kWh":"—")+", CSV distance "+(cs?fmt(cs.distance_km,3)+" km":"—")+".");
+ return null;
+}
+const QUICK=[["جهد الجر والالتصاق؟","Tractive effort & adhesion?"],["مسافة التوقف؟","Stopping distance?"],["نقص الكانت؟","Cant deficiency?"],["التقارب والسعة؟","Headway & capacity?"],["طاقة الرحلة؟","Journey energy?"],["كيف أستخدم المختبر؟","How do I use this lab?"]];
+function buildQuick(){const q=$("sabQuick");if(!q)return;q.innerHTML="";
+ QUICK.forEach(pair=>{const b=document.createElement("button");b.type="button";b.textContent=lang==="ar"?pair[0]:pair[1];
+  b.addEventListener("click",()=>sabAsk(b.textContent));q.appendChild(b);});}
+function sabMsg(text,who){const box=$("sabMsgs");const d=document.createElement("div");
+ d.className="msg "+(who==="user"?"user":"bot");d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;return d;}
+async function sabAsk(text){
+ const clean=text.trim();if(!clean)return;
+ const local=sabLocal(clean);
+ if(!local&&sabBusy){sabMsg(t("انتظر لحظة — صابونة تجيب عن سؤال سابق. سؤالك باقٍ في خانة الإدخال.","Please wait — Sabouna is answering a previous question. Your question stays in the input box."),"sab");return;}
+ sabMsg(clean,"user");$("sabInput").value="";
+ if(local){sabMsg(local,"sab");return;}
+ sabBusy=true;
+ const thinking=sabMsg(t("صابونة تفكّر…","Sabouna is thinking…"),"sab");
+ try{
+  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),15000):null;
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",
+   headers:{"Content-Type":"application/json"},signal:ctrl?ctrl.signal:undefined,
+   body:JSON.stringify({message:clean,project:"lab-railway-dynamics",lang,history:sabHistory.slice(-10)})});
+  let data=null;try{data=await res.json();}catch(e){}
+  if(res.ok&&data&&typeof data.reply==="string"&&data.reply.trim()){
+   thinking.textContent=data.reply;
+   sabHistory.push({role:"user",content:clean},{role:"assistant",content:data.reply});
+   while(sabHistory.length>20)sabHistory.shift();
+  }else{
+   thinking.textContent=(data&&typeof data.error==="string"&&data.error.trim())?data.error:
+    t("خدمة صابونة العامة غير متاحة الآن — أسئلة المختبر والبيانات الحية تُجاب محلياً. جرّب: جهد الجر، الكبح، الكانت، التقارب، الطاقة.",
+      "Sabouna's general service is unavailable right now — lab and live-data questions are answered locally. Try: tractive effort, braking, cant, headway, energy.");
+  }
+ }catch(e){
+  thinking.textContent=t("تعذّر الاتصال بخدمة صابونة العامة أو انتهت مهلتها — أسئلة المختبر والبيانات الحية تُجاب محلياً دون اتصال.",
+   "Could not reach Sabouna's general service or it timed out — lab and live-data questions are answered locally offline.");
+ }finally{if(typeof timer!=="undefined"&&timer)clearTimeout(timer);sabBusy=false;$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;}
+}
+$("sabBtn").addEventListener("click",()=>{const p=$("sabPanel");const open=!p.classList.contains("open");
+ p.classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",String(open));
+ if(open){if(!sabGreeted){sabGreeted=true;
+   sabMsg(t("مرحباً! أنا صابونة AI، صنعني وطوّرني المطور مرتضى. اسألني عن بياناتك الحية: جهد الجر، الكبح، الكانت، التقارب، الطاقة، أو ملف CSV. تعليمي فقط.",
+            "Hi! I am Sabouna AI, made and developed by Developer Mortada. Ask me about your live data: tractive effort, braking, cant, headway, energy, or the CSV profile. Educational only."),"sab");}
+  $("sabInput").focus();logEv("فُتحت صابونة AI","Sabouna AI opened");}});
+$("sabClose").addEventListener("click",()=>{$("sabPanel").classList.remove("open");
+ $("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open")){
+ $("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();}});
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();sabAsk($("sabInput").value);});
+/* eyes follow pointer/touch */
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let eyeX=innerWidth/2,eyeY=innerHeight/2,eyeRaf=false;
+function moveEyes(){eyeRaf=false;if(reducedMotion.matches)return;
+ const btn=$("sabBtn"),r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const dx=eyeX-cx,dy=eyeY-cy,dist=Math.hypot(dx,dy)||1,max=3.4;
+ const px=dx/dist*Math.min(max,dist/40),py=dy/dist*Math.min(max,dist/40);
+ document.querySelectorAll(".pupil").forEach(p=>p.style.transform="translate("+px+"px,"+py+"px)");}
+function queueEyes(x,y){if(reducedMotion.matches)return;eyeX=x;eyeY=y;
+ if(!eyeRaf){eyeRaf=true;requestAnimationFrame(moveEyes);}}
+addEventListener("pointermove",e=>queueEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("pointerdown",e=>queueEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])queueEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+/* ---------- hero: living railway scene (animation v2) ---------- */
+(function hero(){
+ const cv=$("heroCanvas"),ctx=cv.getContext("2d");if(!ctx)return;let W=0,H=0,raf=null,elapsed=0,lastT=null,heroVisible=true;
+ function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);}
+ function size(){const dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+ function draw(now){
+  if(lastT!==null&&!document.hidden&&heroVisible)elapsed+=Math.min(0.1,(now-lastT)/1000);lastT=now;
+  const el=elapsed;
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#071228");sky.addColorStop(.65,"#0a1a3a");sky.addColorStop(1,"#0d2b2e");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){const sx=(i*97.3)%W,sy=(i*57.7)%(H*.55);ctx.globalAlpha=.35+.45*Math.abs(Math.sin(el*1.4+i));
+   ctx.fillStyle=i%3?"#bae6fd":"#c084fc";ctx.beginPath();ctx.arc(sx,sy,i%5?1.1:1.9,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  const horizon=H*.72;
+  ctx.fillStyle="rgba(16,36,68,.9)";ctx.beginPath();ctx.moveTo(0,horizon);
+  for(let x=0;x<=W;x+=40)ctx.lineTo(x,horizon-26-22*Math.sin(x*.008+2)-14*Math.sin(x*.021));
+  ctx.lineTo(W,horizon);ctx.closePath();ctx.fill();
+  const ground=ctx.createLinearGradient(0,horizon,0,H);ground.addColorStop(0,"#10233f");ground.addColorStop(1,"#050914");
+  ctx.fillStyle=ground;ctx.fillRect(0,horizon,W,H-horizon);
+  const railY=H*.86,speed=140,off=(el*speed)%56;
+  /* catenary poles + wires */
+  ctx.strokeStyle="rgba(125,211,252,.75)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,H*.30);ctx.lineTo(W,H*.30);ctx.stroke();
+  ctx.strokeStyle="rgba(192,132,252,.5)";ctx.beginPath();ctx.moveTo(0,H*.36);
+  for(let x=0;x<=W;x+=24)ctx.lineTo(x,H*.36+5*Math.sin(x*.02+el*2));ctx.stroke();
+  for(let x=-((el*140)%224);x<W+80;x+=224){ctx.strokeStyle="rgba(148,197,255,.8)";ctx.lineWidth=4;
+   ctx.beginPath();ctx.moveTo(x,railY);ctx.lineTo(x,H*.26);ctx.lineTo(x+64,H*.26);ctx.stroke();
+   ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+64,H*.26);ctx.lineTo(x+64,H*.34);ctx.stroke();}
+  /* sleepers + rails */
+  ctx.fillStyle="rgba(52,211,153,.5)";
+  for(let x=-off;x<W+56;x+=56)ctx.fillRect(x,railY+8,34,7);
+  const railGrad=ctx.createLinearGradient(0,0,W,0);railGrad.addColorStop(0,"#34d399");railGrad.addColorStop(.5,"#7dd3fc");railGrad.addColorStop(1,"#c084fc");
+  ctx.fillStyle=railGrad;ctx.fillRect(0,railY,W,4);ctx.fillRect(0,railY+18,W,4);
+  /* signals */
+  for(let i=0;i<3;i++){const x=W*(.18+.32*i),top=H*.44;ctx.strokeStyle="rgba(226,246,255,.8)";ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(x,railY);ctx.lineTo(x,top);ctx.stroke();
+   ctx.fillStyle="#0a1226";ctx.strokeStyle="rgba(125,211,252,.7)";ctx.lineWidth=1.5;
+   rr(x-9,top-30,18,36,6);ctx.fill();ctx.stroke();
+   const phase=Math.floor(el/1.6+i)%3;
+   [["#ef4444",phase===0],["#fbbf24",phase===1],["#34d399",phase===2]].forEach((s,j)=>{
+    ctx.globalAlpha=s[1]?1:.22;ctx.fillStyle=s[0];ctx.beginPath();ctx.arc(x,top-21+j*12,4.4,0,7);ctx.fill();
+    if(s[1]){ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,top-21+j*12,10,0,7);ctx.fill();}ctx.globalAlpha=1;});}
+  /* train */
+  const trainW=Math.min(430,W*.72),carW=trainW/3.15,baseY=railY-46;
+  const tx=((el*95+trainW*0.55)%(W+trainW+160))-trainW*0.45;
+  for(let c=0;c<3;c++){const x=tx+c*(carW+8);
+   const body=ctx.createLinearGradient(x,baseY,x,baseY+44);
+   body.addColorStop(0,c===2?"#065f46":"#164e63");body.addColorStop(.55,c===2?"#059669":"#0e7490");body.addColorStop(1,"#082f49");
+   ctx.fillStyle=body;ctx.strokeStyle="rgba(186,230,253,.85)";ctx.lineWidth=1.6;
+   rr(x,baseY,carW,42,c===2?[6,16,6,6]:6);ctx.fill();ctx.stroke();
+   ctx.fillStyle="rgba(224,242,254,.92)";
+   const wins=Math.max(3,Math.floor(carW/30));
+   for(let wi=0;wi<wins;wi++){ctx.globalAlpha=.75+.25*Math.sin(el*3+wi+c);
+    rr(x+10+wi*(carW-20)/wins,baseY+9,(carW-20)/wins-6,13,3);ctx.fill();}
+   ctx.globalAlpha=1;ctx.fillStyle="#fbbf24";ctx.fillRect(x+4,baseY+30,carW-8,3);
+   ctx.fillStyle="#0f172a";ctx.strokeStyle="#7dd3fc";
+   [x+18,x+carW-18].forEach(wx=>{ctx.beginPath();ctx.arc(wx,railY+2,9,0,7);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(wx,railY+2);ctx.lineTo(wx+8*Math.cos(el*9),railY+2+8*Math.sin(el*9));ctx.stroke();});
+   if(c===2){const beam=ctx.createLinearGradient(x+carW,0,x+carW+90,0);
+    beam.addColorStop(0,"rgba(253,224,71,.55)");beam.addColorStop(1,"rgba(253,224,71,0)");
+    ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x+carW,baseY+16);ctx.lineTo(x+carW+95,baseY+2);ctx.lineTo(x+carW+95,baseY+38);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(226,246,255,.9)";ctx.lineWidth=2.4;
+    const wireY=H*.30;
+    ctx.beginPath();ctx.moveTo(x+carW*.30,baseY);ctx.lineTo(x+carW*.5,wireY);ctx.lineTo(x+carW*.70,baseY);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+carW*.40,wireY);ctx.lineTo(x+carW*.60,wireY);ctx.stroke();
+    ctx.fillStyle="rgba(125,211,252,"+(.5+.5*Math.abs(Math.sin(el*11)))+")";
+    ctx.beginPath();ctx.arc(x+carW*.5,wireY-1,3,0,7);ctx.fill();}}
+  /* speed particles */
+  for(let i=0;i<26;i++){const px=W-((el*260+i*83)%(W+80)),py=H*.2+((i*47)%(H*.55));
+   ctx.strokeStyle=i%3?"rgba(125,211,252,.5)":"rgba(52,211,153,.55)";ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+26,py);ctx.stroke();}
+ }
+ function frame(now){draw(now);if(!reducedMotion.matches&&!document.hidden&&heroVisible)raf=requestAnimationFrame(frame);else raf=null;}
+ if(typeof IntersectionObserver!=="undefined"){new IntersectionObserver(es=>{heroVisible=es[0].isIntersecting;lastT=null;if(heroVisible&&!reducedMotion.matches&&raf===null)raf=requestAnimationFrame(frame);}).observe(cv);}
+ size();draw(performance.now());
+ if(!reducedMotion.matches)raf=requestAnimationFrame(frame);
+ document.addEventListener("visibilitychange",()=>{lastT=null;if(!document.hidden&&heroVisible&&!reducedMotion.matches&&raf===null)raf=requestAnimationFrame(frame);});
+ addEventListener("resize",()=>{size();draw(performance.now());});
+ reducedMotion.addEventListener&&reducedMotion.addEventListener("change",()=>{draw(performance.now());
+  if(!reducedMotion.matches&&raf===null)raf=requestAnimationFrame(frame);});
+})();
+/* scroll progress (animation v2) */
+(function animV2(){const bar=$("scrollProg");let ticking=false;
+ function upd(){ticking=false;if(!bar)return;const h=document.documentElement;
+  const max=h.scrollHeight-h.clientHeight;const p=max>0?Math.min(1,Math.max(0,h.scrollTop/max)):0;
+  bar.style.transform="scaleX("+p+")";}
+ addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(upd);}},{passive:true});upd();})();
+/* ---------- init ---------- */
+(function init(){
+ const q=new URLSearchParams(location.search).get("lang");
+ lang=(q==="en"||q==="ar")?q:"ar";
+ buildQuick();setLang(lang,false);
+ logEv("حُمّل مختبر السكك الحديدية LAB 29 — 12 مؤشراً حياً","Railway lab LAB 29 loaded — 12 live indicators");
+})();
+</script>
+</body>
+</html>

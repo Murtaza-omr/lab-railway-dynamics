@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 29 — Railway Engineering & Train Dynamics Lab"
+abstract: "Interactive bilingual educational university lab (MURTAZA ENGINEERING & TECHNOLOGY LABS): Davis traction resistance with gradient and labelled 600/R curve resistance, adhesion limit and utilisation, wheel/input power and adhesion-limited acceleration, constant-deceleration braking with gradient correction and honest no-stop warning, curve cant equilibrium approximation with cant deficiency/excess and maximum curve speed, labelled simplified headway and block-capacity model, journey energy accounting with excess-energy regenerative recovery, and strict speed-profile CSV analysis. Simplified models are labelled with documented limits. Educational only: not signalling or track design and not a safety certification."
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-26"
+url: "https://murtaza-omr.github.io/lab-railway-dynamics/"
+repository-code: "https://github.com/Murtaza-omr/lab-railway-dynamics"
+license: MIT
+keywords:
+  - railway engineering
+  - train dynamics
+  - Davis equation
+  - adhesion
+  - braking distance
+  - cant deficiency
+  - headway
